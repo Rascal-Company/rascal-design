@@ -1,0 +1,14 @@
+{
+  "name": "@rascal/theme",
+  "version": "0.1.0",
+  "description": "Shared Rascal design tokens (Tailwind v4) for rascal-crm and rascal-ai",
+  "type": "module",
+  "exports": {
+    "./theme.css": "./theme.css"
+  },
+  "files": [
+    "theme.css",
+    "README.md"
+  ],
+  "license": "UNLICENSED"
+}
