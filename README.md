@@ -14,22 +14,30 @@ After `@import "tailwindcss";` in the app's main CSS:
 
 ## Consuming across separate repos
 
-These apps live in separate git repos, so the package is shared via a **git
-dependency** (no private registry needed). In each app's `package.json`:
+These apps live in separate git repos. This repo is **public**, so the package
+is shared via the **public GitHub release tarball** — this resolves anonymously
+over HTTPS in CI (GitHub Actions) and Vercel with no keys or registry auth. A
+`git+ssh`/`github:` dependency does NOT work in CI (the runner has no SSH key).
+
+In each app's `package.json`:
 
 ```json
 {
   "dependencies": {
-    "@rascal/theme": "github:<org>/rascal-design#v0.1.0"
+    "@rascal/theme": "https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.1.0.tar.gz"
   }
 }
 ```
 
-Bump the tag here when tokens change, then `npm install` / `pnpm install` in the
-consuming app to pull the update.
+To ship a token change:
 
-> During local development before the repo is published you can use a relative
-> file dependency instead: `"@rascal/theme": "file:../rascal-design"`.
+1. Edit `theme.css`, commit.
+2. Tag and push a new release: `git tag v0.2.0 && git push --tags`.
+3. Bump the tarball URL's tag in each consuming app and run `npm install` /
+   `pnpm install`.
+
+> For local iteration before tagging, use a Vite alias to `../rascal-design`
+> (see MIGRATION_PLAN.md) rather than a `file:` dependency.
 
 ## Rules
 
