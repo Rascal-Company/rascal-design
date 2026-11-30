@@ -17,6 +17,7 @@ export default defineConfig([
       "cli/codemod": "scripts/codemod-cli.ts",
     },
     format: ["esm"],
+    dts: { entry: { "cli/check": "scripts/check-design-system.ts" } },
     platform: "node",
     target: "node20",
     banner: { js: "#!/usr/bin/env node" },
