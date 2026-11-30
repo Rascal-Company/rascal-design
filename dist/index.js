@@ -191,6 +191,7 @@ function ActionCard({
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 
 // src/ui/button.tsx
+import * as React2 from "react";
 import { cva } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
 import { Slot } from "radix-ui";
@@ -258,7 +259,7 @@ function resolveSize(size) {
   if (size in SIZE_ALIAS) return SIZE_ALIAS[size];
   return size;
 }
-function Button({
+var Button = React2.forwardRef(function Button2({
   className,
   variant,
   size,
@@ -268,7 +269,7 @@ function Button({
   disabled,
   children,
   ...props
-}) {
+}, ref) {
   const resolvedVariant = resolveVariant(variant);
   const resolvedSize = resolveSize(size);
   const iconOnly = resolvedSize.startsWith("icon");
@@ -276,6 +277,7 @@ function Button({
   return /* @__PURE__ */ jsx3(
     Comp,
     {
+      ref,
       "data-slot": "button",
       "data-variant": resolvedVariant,
       "data-size": resolvedSize,
@@ -294,7 +296,7 @@ function Button({
       ] })
     }
   );
-}
+});
 
 // src/ui/alert-dialog.tsx
 import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
@@ -544,7 +546,7 @@ function BigNumber({
 }
 
 // src/ui/card.tsx
-import * as React2 from "react";
+import * as React3 from "react";
 import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
 function Card({
   title,
@@ -557,7 +559,7 @@ function Card({
   ...props
 }) {
   const Heading = `h${headingLevel}`;
-  const headingId = React2.useId();
+  const headingId = React3.useId();
   const hasHeader = title || description || action;
   return /* @__PURE__ */ jsxs5(
     "section",
@@ -860,16 +862,18 @@ function PaceChart({
 }
 
 // src/ui/checkbox.tsx
+import * as React4 from "react";
 import { CheckIcon } from "lucide-react";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 import { jsx as jsx9 } from "react/jsx-runtime";
-function Checkbox({
+var Checkbox = React4.forwardRef(function Checkbox2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx9(
     CheckboxPrimitive.Root,
     {
+      ref,
       "data-slot": "checkbox",
       className: cn(
         "peer size-4 shrink-0 cursor-pointer p-0 min-h-0! min-w-0! inline-flex items-center justify-center rounded-sm border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",
@@ -886,7 +890,7 @@ function Checkbox({
       )
     }
   );
-}
+});
 
 // src/ui/chip.tsx
 import { cva as cva3 } from "class-variance-authority";
@@ -1342,11 +1346,13 @@ function EmptyState({
 }
 
 // src/ui/input.tsx
+import * as React5 from "react";
 import { jsx as jsx13 } from "react/jsx-runtime";
-function Input({ className, type, ...props }) {
+var Input = React5.forwardRef(function Input2({ className, type, ...props }, ref) {
   return /* @__PURE__ */ jsx13(
     "input",
     {
+      ref,
       type,
       "data-slot": "input",
       className: cn(
@@ -1358,18 +1364,20 @@ function Input({ className, type, ...props }) {
       ...props
     }
   );
-}
+});
 
 // src/ui/label.tsx
+import * as React6 from "react";
 import { Label as LabelPrimitive } from "radix-ui";
 import { jsx as jsx14 } from "react/jsx-runtime";
-function Label({
+var Label = React6.forwardRef(function Label2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx14(
     LabelPrimitive.Root,
     {
+      ref,
       "data-slot": "label",
       className: cn(
         "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
@@ -1378,7 +1386,7 @@ function Label({
       ...props
     }
   );
-}
+});
 
 // src/ui/list-row.tsx
 import { Fragment as Fragment2, jsx as jsx15, jsxs as jsxs11 } from "react/jsx-runtime";
@@ -1483,7 +1491,7 @@ function ListRow({
 }
 
 // src/ui/notice.tsx
-import * as React3 from "react";
+import * as React7 from "react";
 import { cva as cva4 } from "class-variance-authority";
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import { jsx as jsx16, jsxs as jsxs12 } from "react/jsx-runtime";
@@ -1544,7 +1552,7 @@ function Notice({
       className: cn(noticeVariants({ surface, size }), className),
       ...props,
       children: [
-        React3.isValidElement(Icon) ? Icon : Icon ? /* @__PURE__ */ jsx16(
+        React7.isValidElement(Icon) ? Icon : Icon ? /* @__PURE__ */ jsx16(
           Icon,
           {
             "aria-hidden": "true",
@@ -1720,7 +1728,7 @@ function PopoverDescription({
 }
 
 // src/ui/segmented-control.tsx
-import * as React4 from "react";
+import * as React8 from "react";
 import { jsx as jsx19, jsxs as jsxs14 } from "react/jsx-runtime";
 function SegmentedControl({
   options,
@@ -1730,7 +1738,7 @@ function SegmentedControl({
   className,
   "aria-label": ariaLabel
 }) {
-  const refs = React4.useRef([]);
+  const refs = React8.useRef([]);
   const enabled = options.map((o, i) => ({ o, i })).filter(({ o }) => !o.disabled);
   const move = (from, delta) => {
     if (!enabled.length) return;
@@ -2131,7 +2139,7 @@ function StatTile({
 }
 
 // src/ui/status-line.tsx
-import * as React5 from "react";
+import * as React9 from "react";
 import { jsx as jsx26, jsxs as jsxs18 } from "react/jsx-runtime";
 function StatusLine({
   title,
@@ -2141,7 +2149,7 @@ function StatusLine({
   className,
   ...props
 }) {
-  const headingId = React5.useId();
+  const headingId = React9.useId();
   if (!items.length) return null;
   return /* @__PURE__ */ jsxs18(
     "section",
@@ -2181,16 +2189,18 @@ function StatusLine({
 }
 
 // src/ui/switch.tsx
+import * as React10 from "react";
 import { Switch as SwitchPrimitive } from "radix-ui";
 import { jsx as jsx27 } from "react/jsx-runtime";
-function Switch({
+var Switch = React10.forwardRef(function Switch2({
   className,
   size = "default",
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx27(
     SwitchPrimitive.Root,
     {
+      ref,
       "data-slot": "switch",
       "data-size": size,
       className: cn(
@@ -2209,14 +2219,16 @@ function Switch({
       )
     }
   );
-}
+});
 
 // src/ui/textarea.tsx
+import * as React11 from "react";
 import { jsx as jsx28 } from "react/jsx-runtime";
-function Textarea({ className, ...props }) {
+var Textarea = React11.forwardRef(function Textarea2({ className, ...props }, ref) {
   return /* @__PURE__ */ jsx28(
     "textarea",
     {
+      ref,
       "data-slot": "textarea",
       className: cn(
         "flex field-sizing-content min-h-16 w-full rounded-field border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40",
@@ -2225,7 +2237,7 @@ function Textarea({ className, ...props }) {
       ...props
     }
   );
-}
+});
 
 // src/ui/tooltip.tsx
 import { Tooltip as TooltipPrimitive } from "radix-ui";

@@ -4,9 +4,14 @@ import { cn } from "../lib/utils";
 
 export type InputProps = React.ComponentProps<"input">;
 
-function Input({ className, type, ...props }: InputProps) {
+// React 18: ref välitetään forwardRefillä (react-hook-form register(), Radix asChild).
+const Input = React.forwardRef<
+  HTMLInputElement,
+  InputProps
+>(function Input({ className, type, ...props }, ref) {
   return (
     <input
+      ref={ref}
       type={type}
       data-slot="input"
       className={cn(
@@ -18,6 +23,6 @@ function Input({ className, type, ...props }: InputProps) {
       {...props}
     />
   );
-}
+});
 
 export { Input };

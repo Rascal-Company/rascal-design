@@ -145,7 +145,11 @@ function resolveSize(size: ButtonSize | undefined): TextSize | IconSize {
   return size as TextSize | IconSize;
 }
 
-function Button({
+// React 18: ref välitetään forwardRefillä (react-hook-form register(), Radix asChild).
+const Button = React.forwardRef<
+  HTMLButtonElement,
+  ButtonProps
+>(function Button({
   className,
   variant,
   size,
@@ -155,7 +159,7 @@ function Button({
   disabled,
   children,
   ...props
-}: ButtonProps) {
+}, ref) {
   const resolvedVariant = resolveVariant(variant);
   const resolvedSize = resolveSize(size);
   const iconOnly = resolvedSize.startsWith("icon");
@@ -163,6 +167,7 @@ function Button({
 
   return (
     <Comp
+      ref={ref}
       data-slot="button"
       data-variant={resolvedVariant}
       data-size={resolvedSize}
@@ -188,6 +193,6 @@ function Button({
       )}
     </Comp>
   );
-}
+});
 
 export { Button, buttonVariants };

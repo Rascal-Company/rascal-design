@@ -153,7 +153,36 @@ type ButtonProps = BaseProps & (IconOnlyProps | TextProps);
 /** Painike tekstillä: ei unionia, joten käy kääreiden pohjaksi (Omit, Pick). */
 type TextButtonProps = BaseProps & TextProps;
 type ButtonTextSize = TextSize | LegacySize;
-declare function Button({ className, variant, size, asChild, loading, fullWidthMobile, disabled, children, ...props }: ButtonProps): React$1.JSX.Element;
+declare const Button: React$1.ForwardRefExoticComponent<(Omit<Omit<React$1.DetailedHTMLProps<React$1.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "aria-label"> & {
+    variant?: ButtonVariant | LegacyButtonVariant;
+    asChild?: boolean;
+    /** Näyttää latausikonin ja estää painalluksen. */
+    loading?: boolean;
+    /** Täysi leveys puhelimella, automaattinen leveys sm:stä ylöspäin. */
+    fullWidthMobile?: boolean;
+} & {
+    size: IconSize;
+    "aria-label": string;
+    "aria-labelledby"?: string;
+}, "ref"> | Omit<Omit<React$1.DetailedHTMLProps<React$1.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "aria-label"> & {
+    variant?: ButtonVariant | LegacyButtonVariant;
+    asChild?: boolean;
+    /** Näyttää latausikonin ja estää painalluksen. */
+    loading?: boolean;
+    /** Täysi leveys puhelimella, automaattinen leveys sm:stä ylöspäin. */
+    fullWidthMobile?: boolean;
+} & {
+    size: IconSize;
+    "aria-label"?: string;
+    "aria-labelledby": string;
+}, "ref"> | Omit<Omit<React$1.DetailedHTMLProps<React$1.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "aria-label"> & {
+    variant?: ButtonVariant | LegacyButtonVariant;
+    asChild?: boolean;
+    /** Näyttää latausikonin ja estää painalluksen. */
+    loading?: boolean;
+    /** Täysi leveys puhelimella, automaattinen leveys sm:stä ylöspäin. */
+    fullWidthMobile?: boolean;
+} & TextProps, "ref">) & React$1.RefAttributes<HTMLButtonElement>>;
 
 declare function AlertDialog({ ...props }: React$1.ComponentProps<typeof AlertDialog$1.Root>): React$1.JSX.Element;
 declare function AlertDialogTrigger({ ...props }: React$1.ComponentProps<typeof AlertDialog$1.Trigger>): React$1.JSX.Element;
@@ -293,7 +322,7 @@ interface PaceChartProps extends React$1.ComponentProps<"figure"> {
 /** Kertymä tahtiviivaa vasten (tavoitekäyrä). */
 declare function PaceChart({ actualPath, pacePath, markers, tone, height, legend, label, className, ...props }: PaceChartProps): React$1.JSX.Element;
 
-declare function Checkbox({ className, ...props }: React$1.ComponentProps<typeof Checkbox$1.Root>): React$1.JSX.Element;
+declare const Checkbox: React$1.ForwardRefExoticComponent<Omit<Checkbox$1.CheckboxProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 
 /**
  * Chip (tyylikirjasto, RAS-1623): tila, teema, sarja tai tapahtuma yhdellä
@@ -372,9 +401,9 @@ interface EmptyStateProps extends Omit<React$1.ComponentProps<"div">, "title"> {
 declare function EmptyState({ icon, title, description, action, density, className, ...props }: EmptyStateProps): React$1.JSX.Element;
 
 type InputProps = React$1.ComponentProps<"input">;
-declare function Input({ className, type, ...props }: InputProps): React$1.JSX.Element;
+declare const Input: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>, "ref"> & React$1.RefAttributes<HTMLInputElement>>;
 
-declare function Label({ className, ...props }: React$1.ComponentProps<typeof Label$1.Root>): React$1.JSX.Element;
+declare const Label: React$1.ForwardRefExoticComponent<Omit<Label$1.LabelProps & React$1.RefAttributes<HTMLLabelElement>, "ref"> & React$1.RefAttributes<HTMLLabelElement>>;
 
 /**
  * ListRow (tyylikirjasto): yksi rivi listassa. Otsikko, kuvaus, merkit
@@ -607,11 +636,11 @@ interface StatusLineProps extends Omit<React$1.ComponentProps<"section">, "title
 }
 declare function StatusLine({ title, hint, items, max, className, ...props }: StatusLineProps): React$1.JSX.Element | null;
 
-declare function Switch({ className, size, ...props }: React$1.ComponentProps<typeof Switch$1.Root> & {
+declare const Switch: React$1.ForwardRefExoticComponent<Omit<Switch$1.SwitchProps & React$1.RefAttributes<HTMLButtonElement> & {
     size?: "sm" | "default";
-}): React$1.JSX.Element;
+}, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 
-declare function Textarea({ className, ...props }: React$1.ComponentProps<"textarea">): React$1.JSX.Element;
+declare const Textarea: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.TextareaHTMLAttributes<HTMLTextAreaElement>, HTMLTextAreaElement>, "ref"> & React$1.RefAttributes<HTMLTextAreaElement>>;
 
 declare function TooltipProvider({ delayDuration, ...props }: React$1.ComponentProps<typeof Tooltip$1.Provider>): React$1.JSX.Element;
 declare function Tooltip({ ...props }: React$1.ComponentProps<typeof Tooltip$1.Root>): React$1.JSX.Element;
