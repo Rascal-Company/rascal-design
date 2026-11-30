@@ -1,57 +1,115 @@
 /*
- * @rascal/theme — shared design tokens (single source of truth)
+ * @rascal/theme: Rascalin yhteinen tyylikirjasto (tokenit)
  *
- * Framework-agnostic. Import AFTER `@import "tailwindcss";` in each app:
+ * Yksi lähde kaikille Rascalin fronteille (rascal-ai, rascal-crm,
+ * rascal-pages, rascal-admin, rascal-id). Tuodaan HETI tailwindin jälkeen:
+ *
+ *   @import "tailwindcss";
  *   @import "@rascal/theme/theme.css";
  *
- * Tokens mirror rascal-crm. Do NOT fork values here per-app — change them
- * once in this file and both rascal-crm and rascal-ai pick them up.
+ * Sovellukset eroavat VAIN korostusvärillä (aksentti). Oletus on Rascal-oranssi;
+ * sininen valitaan juurielementin attribuutilla:
+ *
+ *   <html data-accent="blue">   (rascal-crm)
+ *
+ * Säännöt:
+ *  - Komponenttikoodi käyttää rooleja (bg-card, text-muted-foreground,
+ *    bg-success-subtle text-success-strong, bg-primary text-primary-foreground),
+ *    ei hex-arvoja eikä Tailwindin sävynumeroita (text-gray-500).
+ *    Vahti: `npx rascal-design-check`.
+ *  - Arvoja ei haaroiteta sovelluksittain. Muutos tehdään tähän tiedostoon
+ *    kerran, ja kaikki sovellukset saavat sen versionostolla.
+ *  - Jokainen tekstirooli täyttää 4,5:1 pintaansa vasten kaikissa tiloissa
+ *    (oranssi/sininen × vaalea/tumma). Tarkistus: tests/contrast.spec.ts.
+ *
+ * Suunta D (Sami 30.11.2026): vaalea lämmin pohja, valkoiset kortit, yksi
+ * ohut reuna, Geist + Geist Mono luvuille, yksi korostettu toiminto näkymää
+ * kohden.
  */
 
 @custom-variant dark (&:is(.dark *));
+
+/* Pakettikomponenttien luokat (dist/) mukaan Tailwindin skannaukseen.
+   Polku on suhteessa tähän tiedostoon, joten sovellus ei tarvitse omaa
+   @source-riviä. */
+@source "./dist";
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
+
+  /* Pinnat ja teksti */
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Korostus (aksentti) */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-border: var(--primary-border);
+  --color-nav-active: var(--nav-active);
+  --color-nav-active-foreground: var(--nav-active-foreground);
+
+  /* Tilat: perusväri = täyttö (pisteet, palkit), -strong = teksti ja ikoni,
+     -subtle = tausta. */
+  --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-strong: var(--destructive-strong);
+  --color-destructive-subtle: var(--destructive-subtle);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-strong: var(--success-strong);
+  --color-success-subtle: var(--success-subtle);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-strong: var(--warning-strong);
+  --color-warning-subtle: var(--warning-subtle);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-info-strong: var(--info-strong);
+  --color-info-subtle: var(--info-subtle);
+
+  /* Kaaviot: kuusi selvästi erottuvaa sarjaa. Tieto ei koskaan ole pelkän
+     värin varassa. */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  /* Sivupalkki (tumma kaikissa sovelluksissa) */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Pyöristys. Kolme tasoa: field (10 px) = kentät ja painikkeet,
+     card (18 px) = kortit, paneelit ja dialogit, full = sirut, välilehdet,
+     segmentit ja avatarit (Tailwindin rounded-full). Vanhat rounded-sm…4xl
+     lasketaan --radius-arvosta, jotta olemassa oleva koodi pehmenee samaan
+     linjaan ilman muutoksia. */
+  --radius-field: 0.625rem;
+  --radius-card: 1.125rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -59,92 +117,249 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+
+  /* Syvyys: flat = kortit (vain reuna), raised = popoverit ja hover,
+     overlay = modaalit ja paneelit. */
+  --shadow-flat: var(--elevation-flat);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
+
+  /* Liike */
+  --ease-standard: var(--ease-standard-curve);
 }
 
+@theme {
+  /* Tekstiasteikko: 7 porrasta (koko / riviväli). Painot 400, 500 ja 600.
+     Välit: Tailwindin oma 4 px:n ruudukko. */
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
+  --text-body-sm: 0.8125rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-title-sm: 1.0625rem;
+  --text-title-sm--line-height: 1.5rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-headline: 1.75rem;
+  --text-headline--line-height: 2.125rem;
+  --text-headline--letter-spacing: -0.02em;
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-display--letter-spacing: -0.025em;
+}
+
+/* ======================================================================
+   Vaalea tila, oranssi aksentti (oletus)
+   ====================================================================== */
 :root {
   --sidebar-width: 70px;
-  --radius: 0.375rem;
-  --background: oklch(0.982 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.676 0.155 48.5);
-  --primary-foreground: oklch(1 0 0);
-  --primary-hover: oklch(0.598 0.148 45.8);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.935 0.023 65);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(1 0 0);
+  --radius: 0.625rem;
+
+  /* Pinnat, teksti ja reuna */
+  --background: #f7f7f5;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --muted: #f2f1ef;
+  --muted-foreground: #66625d;
+  --secondary: #f2f1ef;
+  --secondary-foreground: #1c1917;
+  --border: #e7e5e4;
+  --input: #e7e5e4;
+
+  /* Aksentti: Rascal-oranssi #FF6600 täyttönä, teksti päällä TUMMA
+     (5,96:1); valkoinen jäisi 3,1:1:een. Tekstinä oranssi on aina
+     --primary-strong. */
+  --primary: #ff6600;
+  --primary-hover: #f25f00;
+  --primary-foreground: #1c1917;
+  --primary-strong: #c2410c;
+  --primary-subtle: #fff4eb;
+  --primary-border: #ffd7ba;
+  --ring: #ff6600;
+  --accent: #fff4eb;
+  --accent-foreground: #1c1917;
+  --nav-active: #fff1e6;
+  --nav-active-foreground: #9a3412;
+
+  /* Tilat */
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --destructive-strong: #b91c1c;
+  --destructive-subtle: #fef2f2;
   --success: oklch(0.7 0.17 162);
-  --success-foreground: oklch(1 0 0);
+  --success-foreground: #ffffff;
+  --success-strong: #15803d;
+  --success-subtle: #f0fdf4;
   --warning: oklch(0.769 0.16 70);
   --warning-foreground: oklch(0.27 0.03 70);
+  --warning-strong: #b45309;
+  --warning-subtle: #fffbeb;
   --info: oklch(0.62 0.19 256);
-  --info-foreground: oklch(1 0 0);
-  --border: oklch(0.928 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.676 0.155 48.5);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --info-foreground: #ffffff;
+  --info-strong: #1d4ed8;
+  --info-subtle: #eff6ff;
+
+  /* Kaaviot */
+  --chart-1: oklch(0.676 0.155 48.5);
+  --chart-2: oklch(0.55 0.15 256);
+  --chart-3: oklch(0.6 0.11 184);
+  --chart-4: oklch(0.55 0.17 300);
+  --chart-5: oklch(0.75 0.15 85);
+  --chart-6: oklch(0.45 0.02 260);
+
+  /* Sivupalkki */
   --sidebar: oklch(0.168 0 0);
   --sidebar-foreground: oklch(0.93 0 0);
-  --sidebar-primary: oklch(0.676 0.155 48.5);
-  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-primary: #ff6600;
+  --sidebar-primary-foreground: #1c1917;
   --sidebar-accent: oklch(0.24 0 0);
   --sidebar-accent-foreground: oklch(0.93 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.676 0.155 48.5);
+  --sidebar-ring: #ff6600;
+
+  /* Syvyys */
+  --elevation-flat: 0 0 0 0 transparent;
+  --elevation-raised:
+    0 1px 2px 0 oklch(0 0 0 / 0.06), 0 4px 12px -2px oklch(0 0 0 / 0.08);
+  --elevation-overlay:
+    0 2px 4px 0 oklch(0 0 0 / 0.06), 0 16px 40px -8px oklch(0 0 0 / 0.18);
+
+  /* Liike */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --ease-standard-curve: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* ======================================================================
+   Tumma tila, oranssi aksentti
+   ====================================================================== */
 .dark {
-  --background: oklch(0.13 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.676 0.155 48.5);
-  --primary-foreground: oklch(1 0 0);
-  --primary-hover: oklch(0.598 0.148 45.8);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(1 0 0);
-  --success: oklch(0.72 0.17 162);
-  --success-foreground: oklch(1 0 0);
-  --warning: oklch(0.8 0.16 72);
-  --warning-foreground: oklch(0.27 0.03 70);
-  --info: oklch(0.68 0.17 256);
-  --info-foreground: oklch(1 0 0);
+  --background: #0c0a09;
+  --foreground: #fafaf9;
+  --card: #1c1917;
+  --card-foreground: #fafaf9;
+  --popover: #1c1917;
+  --popover-foreground: #fafaf9;
+  --muted: #292524;
+  --muted-foreground: #a8a29e;
+  --secondary: #292524;
+  --secondary-foreground: #fafaf9;
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.676 0.155 48.5);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+
+  --primary: #ff6600;
+  --primary-hover: #ff7a1f;
+  --primary-foreground: #1c1917;
+  --primary-strong: #fb923c;
+  --primary-subtle: #2b1708;
+  --primary-border: #7c2d12;
+  --ring: #ff6600;
+  --accent: #2b1708;
+  --accent-foreground: #fafaf9;
+  --nav-active: #2b1708;
+  --nav-active-foreground: #fdba74;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #1c1917;
+  --destructive-strong: #f87171;
+  --destructive-subtle: #2c1212;
+  --success: oklch(0.72 0.17 162);
+  --success-foreground: #1c1917;
+  --success-strong: #4ade80;
+  --success-subtle: #0f2a1a;
+  --warning: oklch(0.8 0.16 72);
+  --warning-foreground: oklch(0.27 0.03 70);
+  --warning-strong: #fbbf24;
+  --warning-subtle: #2a1f0a;
+  --info: oklch(0.68 0.17 256);
+  --info-foreground: #1c1917;
+  --info-strong: #60a5fa;
+  --info-subtle: #0f1e33;
+
+  --chart-1: oklch(0.72 0.16 50);
+  --chart-2: oklch(0.68 0.15 256);
+  --chart-3: oklch(0.72 0.11 184);
+  --chart-4: oklch(0.68 0.17 300);
+  --chart-5: oklch(0.8 0.15 85);
+  --chart-6: oklch(0.65 0.02 260);
+
   --sidebar: oklch(0.168 0 0);
   --sidebar-foreground: oklch(0.93 0 0);
-  --sidebar-primary: oklch(0.676 0.155 48.5);
-  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-primary: #ff6600;
+  --sidebar-primary-foreground: #1c1917;
   --sidebar-accent: oklch(0.24 0 0);
   --sidebar-accent-foreground: oklch(0.93 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.676 0.155 48.5);
+  --sidebar-ring: #ff6600;
+
+  --elevation-raised:
+    0 1px 2px 0 oklch(0 0 0 / 0.3), 0 4px 12px -2px oklch(0 0 0 / 0.4);
+  --elevation-overlay:
+    0 2px 4px 0 oklch(0 0 0 / 0.3), 0 16px 40px -8px oklch(0 0 0 / 0.6);
+}
+
+/* ======================================================================
+   Sininen aksentti (rascal-crm): <html data-accent="blue">
+   Vain korostukseen liittyvät muuttujat vaihtuvat; kaikki muu on yhteistä.
+   Info siirtyy syaaniin, jotta tieto ja korostus eivät sekoitu.
+   ====================================================================== */
+[data-accent="blue"] {
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --primary-strong: #1d4ed8;
+  --primary-subtle: #eff6ff;
+  --primary-border: #bfdbfe;
+  --ring: #2563eb;
+  --accent: #eff6ff;
+  --accent-foreground: #1c1917;
+  --nav-active: #eff6ff;
+  --nav-active-foreground: #1e40af;
+
+  --info: oklch(0.6 0.11 215);
+  --info-foreground: #ffffff;
+  --info-strong: #0e7490;
+  --info-subtle: #ecfeff;
+
+  --chart-1: oklch(0.55 0.2 262);
+  --chart-2: oklch(0.676 0.155 48.5);
+
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #2563eb;
+}
+
+/* .dark ja data-accent voivat olla samassa tai eri elementissä. */
+.dark[data-accent="blue"],
+.dark [data-accent="blue"],
+[data-accent="blue"] .dark {
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --primary-strong: #60a5fa;
+  --primary-subtle: #0f1e33;
+  --primary-border: #1e3a8a;
+  --ring: #3b82f6;
+  --accent: #0f1e33;
+  --accent-foreground: #fafaf9;
+  --nav-active: #0f1e33;
+  --nav-active-foreground: #93c5fd;
+
+  --info: oklch(0.72 0.11 215);
+  --info-foreground: #1c1917;
+  --info-strong: #22d3ee;
+  --info-subtle: #0b2530;
+
+  --chart-1: oklch(0.68 0.17 262);
+  --chart-2: oklch(0.72 0.16 50);
+
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #3b82f6;
 }
 
 @layer base {
@@ -159,7 +374,7 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
-  /* Prevent iOS Safari from auto-zooming on focus when input font is < 16px */
+  /* Estää iOS Safarin zoomauksen kentän fokuksessa, kun fontti < 16 px. */
   @media (max-width: 767px) {
     input:not([type="checkbox"]):not([type="radio"]),
     select,
@@ -167,35 +382,37 @@
       font-size: 16px;
     }
   }
+  /* Näkyvä kohdistusrengas näppäimistökäyttäjälle kaikissa painikkeissa ja
+     linkeissä. */
+  :where(button, a, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
+/* Liike pois, kun käyttäjä on sitä pyytänyt. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Luvut: Geist Mono, tasaleveät numerot. */
+@utility numeric {
+  font-family: var(--font-geist-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Taaksepäin yhteensopivuus (v0.2): rascal-crm:n kojelaudan pinta.
+   Suunta D ei käytä liukuvärejä; uusi koodi käyttää bg-background. */
 @layer components {
   .dashboard-surface {
     background-color: var(--background);
-    background-image:
-      radial-gradient(
-        circle at 0% 0%,
-        color-mix(in oklch, var(--primary) 7%, transparent) 0%,
-        transparent 45%
-      ),
-      radial-gradient(
-        circle at 100% 0%,
-        color-mix(in oklch, var(--primary) 4%, transparent) 0%,
-        transparent 35%
-      ),
-      radial-gradient(
-        circle at 1px 1px,
-        color-mix(in oklch, var(--foreground) 7%, transparent) 1px,
-        transparent 0
-      );
-    background-size:
-      auto,
-      auto,
-      24px 24px;
-    background-position:
-      0 0,
-      0 0,
-      0 0;
-    background-attachment: fixed, fixed, scroll;
   }
 }
