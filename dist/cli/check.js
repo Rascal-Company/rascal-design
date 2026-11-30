@@ -3,6 +3,7 @@
 // scripts/check-design-system.ts
 import {
   existsSync,
+  realpathSync,
   readdirSync,
   readFileSync,
   statSync,
@@ -142,8 +143,16 @@ function main(argv = process.argv.slice(2)) {
   }
   return 0;
 }
-var entry = process.argv[1] ? resolve(process.argv[1]) : "";
-if (entry && (entry === fileURLToPath(import.meta.url) || /rascal-design-check$/.test(entry))) {
+function isDirectRun() {
+  const arg = process.argv[1];
+  if (!arg) return false;
+  try {
+    return realpathSync(arg) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+if (isDirectRun()) {
   process.exit(main());
 }
 export {

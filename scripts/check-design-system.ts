@@ -26,6 +26,7 @@
  */
 import {
   existsSync,
+  realpathSync,
   readdirSync,
   readFileSync,
   statSync,
@@ -202,7 +203,17 @@ export function main(argv: string[] = process.argv.slice(2)): number {
   return 0;
 }
 
-const entry = process.argv[1] ? resolve(process.argv[1]) : "";
-if (entry && (entry === fileURLToPath(import.meta.url) || /rascal-design-check$/.test(entry))) {
+// Ajetaanko tiedosto suoraan (myös npm/pnpm-binin symlinkin kautta)?
+function isDirectRun(): boolean {
+  const arg = process.argv[1];
+  if (!arg) return false;
+  try {
+    return realpathSync(arg) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectRun()) {
   process.exit(main());
 }

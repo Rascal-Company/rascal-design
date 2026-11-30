@@ -11,6 +11,13 @@ export default defineConfig([
     external: ["react", "react-dom", "sonner", "radix-ui", "lucide-react"],
   },
   {
+    // Palvelinkomponenteissa käytettävät apurit: ei "use client" -banneria.
+    entry: { utils: "src/utils.ts" },
+    format: ["esm"],
+    dts: true,
+    target: "es2022",
+  },
+  {
     entry: {
       "cli/check": "scripts/check-design-system.ts",
       "cli/codemod": "scripts/codemod-cli.ts",

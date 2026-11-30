@@ -26,3 +26,11 @@ describe("forwardRef", () => {
     expect(ref.current).toBeInstanceOf(Type);
   });
 });
+
+describe("Checkbox indeterminate", () => {
+  it("näyttää välitilan", () => {
+    render(<Checkbox checked="indeterminate" aria-label="Kaikki" />);
+    const box = document.querySelector('[data-slot="checkbox"]');
+    expect(box).toHaveAttribute("data-state", "indeterminate");
+  });
+});
