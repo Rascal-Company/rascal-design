@@ -5,7 +5,6 @@ export default defineConfig([
     entry: { index: "src/index.ts", "undo-toast": "src/ui/undo-toast.tsx" },
     format: ["esm"],
     dts: true,
-    clean: true,
     target: "es2022",
     // Next.js App Router: komponentit ovat asiakaskomponentteja.
     banner: { js: '"use client";' },
