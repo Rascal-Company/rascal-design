@@ -68,7 +68,7 @@ const buttonVariants = cva(
     "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap",
     "rounded-field border border-transparent font-medium text-body-sm",
     "transition-[color,background-color,border-color,box-shadow,opacity] duration-150 ease-standard",
-    "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+    // Fokusrengas tulee theme.css:n base-kerroksesta (2 px, --ring, ≥ 3:1).
     "disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress",
     "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -81,10 +81,10 @@ const buttonVariants = cva(
           "border-border bg-card text-foreground shadow-xs hover:bg-muted",
         ghost: "text-foreground hover:bg-muted",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive-strong focus-visible:ring-destructive/30",
+          "bg-destructive text-destructive-foreground hover:bg-destructive-strong",
         link: "h-auto px-0 text-primary-strong underline-offset-4 hover:underline",
         success:
-          "bg-success-strong text-card hover:bg-success-strong/90 focus-visible:ring-success/30",
+          "bg-success-strong text-card hover:bg-success-strong/90",
       },
       size: {
         xs: "h-6 gap-1 px-2 text-caption [&_svg:not([class*='size-'])]:size-3",

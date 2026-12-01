@@ -180,7 +180,8 @@
   --primary-strong: #c2410c;
   --primary-subtle: #fff4eb;
   --primary-border: #ffd7ba;
-  --ring: #ff6600;
+  /* Fokusrengas: oranssi jäisi taustaa vasten 2,7:1:een, vaatimus 3:1. */
+  --ring: #c2410c;
   --accent: #fff4eb;
   --accent-foreground: #1c1917;
   --nav-active: #fff1e6;
