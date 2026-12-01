@@ -22,7 +22,7 @@ Sovellukset näyttävät samalta. Pinnat, teksti, pyöristykset, syvyys, tilavä
 ## Käyttöönotto
 
 ```bash
-npm i "@rascal/theme@https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.3.0.tar.gz"
+npm i "@rascal/theme@https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.3.2.tar.gz"
 ```
 
 Sovelluksen pää-CSS:
@@ -80,7 +80,7 @@ npx rascal-design-check            # kaatuu, jos rikkomuksia tuli lisää
 
 1. Muuta `theme.css` tai `src/`.
 2. `npm run check` (typecheck, testit, build). `dist/` commitoidaan, koska sovellukset asentavat paketin GitHubin tarballista.
-3. Nosta `package.json`:n versio, commitoi, tagaa ja pushaa: `git tag v0.3.1 && git push --tags`.
+3. Nosta `package.json`:n versio, commitoi, tagaa ja pushaa: `git tag v0.3.2 && git push --tags`.
 4. Nosta tarballin tagi jokaisessa sovelluksessa.
 
 Kontrasti: `tests/contrast.spec.ts` tarkistaa jokaisen tekstiroolin 4,5:1 kaikissa neljässä tilassa (oranssi tai sininen, vaalea tai tumma). Uusi aksentti lisätään `theme.css`:ään ja testin `MODES`-listaan.
