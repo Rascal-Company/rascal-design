@@ -593,6 +593,8 @@ describe("v0.4.2-lisäykset", () => {
   test("Markdown null piirtää tyhjän, Pagination hyväksyy elementtitekstit", () => {
     const { container } = render(<Markdown>{null}</Markdown>);
     expect(container).toBeEmptyDOMElement();
+    const { container: c2 } = render(<Markdown className="line-clamp-3">{"a\n\nb"}</Markdown>);
+    expect(c2.firstElementChild).not.toHaveClass("flex");
     render(
       <Pagination
         page={1}

@@ -136,8 +136,12 @@ export function Markdown({
     <div
       data-slot="markdown"
       className={cn(
-        "flex flex-col text-foreground [&>*]:m-0",
-        sm ? "gap-2 text-body-sm" : "gap-4 text-body leading-relaxed",
+        // Lohkoelementti (ei flex), jotta kutsujan line-clamp-N toimii ja
+        // näyttää kolme pistettä. Väli tulee sisarusten marginaalista.
+        "text-foreground [&>*]:m-0",
+        sm
+          ? "text-body-sm [&>*+*]:mt-2"
+          : "text-body leading-relaxed [&>*+*]:mt-4",
         className,
       )}
     >
