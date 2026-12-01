@@ -8,8 +8,10 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
+  type ColumnOrderState,
   type OnChangeFn,
   type RowSelectionState,
+  type VisibilityState,
   type SortingState,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
@@ -52,7 +54,7 @@ declare module "@tanstack/react-table" {
   }
 }
 
-export type { ColumnDef, SortingState };
+export type { ColumnDef, ColumnOrderState, SortingState, VisibilityState };
 
 export interface DataTableProps<TData> {
   columns: ColumnDef<TData, any>[];
@@ -80,6 +82,16 @@ export interface DataTableProps<TData> {
   onRowClick?: (row: TData) => void;
   getRowClassName?: (row: TData) => string | undefined;
 
+  /** Sarakkeiden järjestys (sarakkeiden id:t); sovellus tallentaa. */
+  columnOrder?: ColumnOrderState;
+  /** Piilotetut sarakkeet: { [id]: false }. */
+  columnVisibility?: VisibilityState;
+
+  /** Solut yhdellä rivillä (tiheät listat); oletus rivitys sallittu. */
+  nowrap?: boolean;
+  /** Otsikkorivi pysyy ylhäällä, kun taulukon kehys vierii. */
+  stickyHeader?: boolean;
+
   loading?: boolean;
   emptyMessage?: React.ReactNode;
   className?: string;
@@ -94,6 +106,9 @@ export function isInteractiveTarget(
   row: HTMLElement,
 ): boolean {
   if (!(target instanceof Element)) return false;
+  // React kuplittaa portaalin (valikko, popover) tapahtumat riville, vaikka
+  // elementti ei ole rivin sisällä DOMissa: ne eivät ole rivin klikkauksia.
+  if (!row.contains(target)) return true;
   const hit = target.closest(INTERACTIVE);
   return hit !== null && hit !== row && row.contains(hit);
 }
@@ -118,6 +133,10 @@ export function DataTable<TData>({
   selectRowLabel = "Valitse rivi",
   onRowClick,
   getRowClassName,
+  columnOrder,
+  columnVisibility,
+  nowrap = false,
+  stickyHeader = false,
   loading = false,
   emptyMessage = "Ei rivejä.",
   className,
@@ -181,6 +200,8 @@ export function DataTable<TData>({
     state: {
       sorting,
       rowSelection,
+      ...(columnOrder ? { columnOrder: enableSelection ? ["__select", ...columnOrder] : columnOrder } : {}),
+      ...(columnVisibility ? { columnVisibility } : {}),
       ...(clientPaginated
         ? { pagination: { pageIndex: localPage - 1, pageSize: effectivePageSize } }
         : {}),
@@ -204,8 +225,10 @@ export function DataTable<TData>({
 
   return (
     <div data-slot="data-table" className={cn("flex flex-col gap-3", className)}>
-      <Table>
-        <TableHeader>
+      <Table className={cn(nowrap && "[&_td]:whitespace-nowrap")}>
+        <TableHeader
+          className={cn(stickyHeader && "sticky top-0 z-10 bg-card")}
+        >
           {table.getHeaderGroups().map((group) => (
             <TableRow key={group.id} className="hover:bg-transparent">
               {group.headers.map((header) => {

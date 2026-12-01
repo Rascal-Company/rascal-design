@@ -15,6 +15,7 @@ import {
   SidebarItem,
   SidebarProvider,
   SidebarSection,
+  useSidebar,
 } from "../src/ui/sidebar";
 import { AccountMenu } from "../src/ui/account-menu";
 import { NotificationBell } from "../src/ui/notification-bell";
@@ -480,5 +481,51 @@ describe("vientien rajat", () => {
     expect(head("markdown.js")).not.toContain("use client");
     expect(head("index.js")).toContain("use client");
     expect(head("toast.js")).toContain("use client");
+  });
+});
+
+describe("v0.4.1-korjaukset", () => {
+  test("SidebarProvider lukee tallennetun tilan vasta mountin jälkeen", () => {
+    window.localStorage.setItem("hyd", "true");
+    const seen: boolean[] = [];
+    function Probe() {
+      const { collapsed } = useSidebar();
+      seen.push(collapsed);
+      return null;
+    }
+    render(
+      <SidebarProvider storageKey="hyd" defaultCollapsed={false}>
+        <Probe />
+      </SidebarProvider>,
+    );
+    expect(seen[0]).toBe(false);
+    expect(seen.at(-1)).toBe(true);
+  });
+
+  test("painike-SidebarItem välittää refin ja propsit", () => {
+    const ref = React.createRef<HTMLElement>();
+    render(
+      <SidebarProvider defaultCollapsed={false}>
+        <SidebarItem ref={ref} icon={<svg />} label="Uusi" aria-haspopup="dialog" />
+      </SidebarProvider>,
+    );
+    const btn = screen.getByRole("button", { name: "Uusi" });
+    expect(ref.current).toBe(btn);
+    expect(btn).toHaveAttribute("aria-haspopup", "dialog");
+  });
+
+  test("portaalista kupliva klikkaus ei ole rivin klikkaus", () => {
+    const tr = document.createElement("tr");
+    const outside = document.createElement("div");
+    expect(isInteractiveTarget(outside, tr)).toBe(true);
+  });
+
+  test("columnVisibility piilottaa sarakkeen ja nowrap estää rivityksen", () => {
+    const { container } = render(
+      <DataTable columns={columns} data={rows} columnVisibility={{ value: false }} nowrap stickyHeader />,
+    );
+    expect(screen.queryByRole("columnheader", { name: /Arvo/ })).toBeNull();
+    expect(container.querySelector("table")).toHaveClass("[&_td]:whitespace-nowrap");
+    expect(container.querySelector("thead")).toHaveClass("sticky");
   });
 });

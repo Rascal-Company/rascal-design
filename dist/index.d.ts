@@ -3,8 +3,8 @@ import * as React$1 from 'react';
 import { AlertDialog as AlertDialog$1, Checkbox as Checkbox$1, DropdownMenu as DropdownMenu$1, Label as Label$1, Popover as Popover$1, Select as Select$1, Separator as Separator$1, Dialog, Switch as Switch$1, Tabs as Tabs$1, Tooltip as Tooltip$1 } from 'radix-ui';
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import { VariantProps } from 'class-variance-authority';
-import { ColumnDef, SortingState } from '@tanstack/react-table';
-export { ColumnDef, SortingState } from '@tanstack/react-table';
+import { ColumnDef, SortingState, ColumnOrderState, VisibilityState } from '@tanstack/react-table';
+export { ColumnDef, ColumnOrderState, SortingState, VisibilityState } from '@tanstack/react-table';
 export { D as Dialog, a as DialogClose, b as DialogContent, c as DialogDescription, d as DialogFooter, e as DialogHeader, f as DialogOverlay, g as DialogPortal, h as DialogTitle, i as DialogTrigger } from './dialog-DpRR_Dfe.js';
 
 declare function cn(...inputs: ClassValue[]): string;
@@ -497,13 +497,21 @@ interface DataTableProps<TData> {
     selectRowLabel?: string;
     onRowClick?: (row: TData) => void;
     getRowClassName?: (row: TData) => string | undefined;
+    /** Sarakkeiden järjestys (sarakkeiden id:t); sovellus tallentaa. */
+    columnOrder?: ColumnOrderState;
+    /** Piilotetut sarakkeet: { [id]: false }. */
+    columnVisibility?: VisibilityState;
+    /** Solut yhdellä rivillä (tiheät listat); oletus rivitys sallittu. */
+    nowrap?: boolean;
+    /** Otsikkorivi pysyy ylhäällä, kun taulukon kehys vierii. */
+    stickyHeader?: boolean;
     loading?: boolean;
     emptyMessage?: React$1.ReactNode;
     className?: string;
 }
 /** Painettiinko rivin sisällä olevaa omaa toimintoa? */
 declare function isInteractiveTarget(target: EventTarget | null, row: HTMLElement): boolean;
-declare function DataTable<TData>({ columns, data, getRowId, sorting: sortingProp, onSortingChange, page, pageSize, totalCount, onPageChange, onPageSizeChange, pageSizeOptions, paginationLabels, enableSelection, selectedIds, onSelectionChange, selectAllLabel, selectRowLabel, onRowClick, getRowClassName, loading, emptyMessage, className, }: DataTableProps<TData>): React$1.JSX.Element;
+declare function DataTable<TData>({ columns, data, getRowId, sorting: sortingProp, onSortingChange, page, pageSize, totalCount, onPageChange, onPageSizeChange, pageSizeOptions, paginationLabels, enableSelection, selectedIds, onSelectionChange, selectAllLabel, selectRowLabel, onRowClick, getRowClassName, columnOrder, columnVisibility, nowrap, stickyHeader, loading, emptyMessage, className, }: DataTableProps<TData>): React$1.JSX.Element;
 
 declare function DropdownMenu({ ...props }: React$1.ComponentProps<typeof DropdownMenu$1.Root>): React$1.JSX.Element;
 declare function DropdownMenuPortal({ ...props }: React$1.ComponentProps<typeof DropdownMenu$1.Portal>): React$1.JSX.Element;
@@ -910,7 +918,7 @@ interface SidebarItemProps extends Omit<React$1.AnchorHTMLAttributes<HTMLAnchorE
     external?: boolean;
     tourId?: string;
 }
-declare const SidebarItem: React$1.ForwardRefExoticComponent<SidebarItemProps & React$1.RefAttributes<HTMLAnchorElement>>;
+declare const SidebarItem: React$1.ForwardRefExoticComponent<SidebarItemProps & React$1.RefAttributes<HTMLElement>>;
 declare function SidebarCollapseButton({ expandLabel, collapseLabel, className, }: {
     expandLabel?: string;
     collapseLabel?: string;

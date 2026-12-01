@@ -1667,6 +1667,7 @@ import { jsx as jsx15, jsxs as jsxs11 } from "react/jsx-runtime";
 var INTERACTIVE = 'a, button, input, select, textarea, label, [role="button"], [role="checkbox"], [role="menuitem"], [data-no-row-click]';
 function isInteractiveTarget(target, row) {
   if (!(target instanceof Element)) return false;
+  if (!row.contains(target)) return true;
   const hit = target.closest(INTERACTIVE);
   return hit !== null && hit !== row && row.contains(hit);
 }
@@ -1690,6 +1691,10 @@ function DataTable({
   selectRowLabel = "Valitse rivi",
   onRowClick,
   getRowClassName,
+  columnOrder,
+  columnVisibility,
+  nowrap = false,
+  stickyHeader = false,
   loading = false,
   emptyMessage = "Ei rivej\xE4.",
   className
@@ -1741,6 +1746,8 @@ function DataTable({
     state: {
       sorting,
       rowSelection,
+      ...columnOrder ? { columnOrder: enableSelection ? ["__select", ...columnOrder] : columnOrder } : {},
+      ...columnVisibility ? { columnVisibility } : {},
       ...clientPaginated ? { pagination: { pageIndex: localPage - 1, pageSize: effectivePageSize } } : {}
     },
     enableRowSelection: enableSelection,
@@ -1758,39 +1765,45 @@ function DataTable({
   const currentPage = manualPagination ? page ?? 1 : localPage;
   const showPagination = (manualPagination || clientPaginated) && total > 0;
   return /* @__PURE__ */ jsxs11("div", { "data-slot": "data-table", className: cn("flex flex-col gap-3", className), children: [
-    /* @__PURE__ */ jsxs11(Table, { children: [
-      /* @__PURE__ */ jsx15(TableHeader, { children: table.getHeaderGroups().map((group) => /* @__PURE__ */ jsx15(TableRow, { className: "hover:bg-transparent", children: group.headers.map((header) => {
-        const canSort = header.column.getCanSort();
-        const dir = header.column.getIsSorted();
-        const label = header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext());
-        return /* @__PURE__ */ jsx15(
-          TableHead,
-          {
-            "aria-sort": dir === "asc" ? "ascending" : dir === "desc" ? "descending" : canSort ? "none" : void 0,
-            className: header.column.columnDef.meta?.headerClassName,
-            children: canSort ? /* @__PURE__ */ jsxs11(
-              "button",
+    /* @__PURE__ */ jsxs11(Table, { className: cn(nowrap && "[&_td]:whitespace-nowrap"), children: [
+      /* @__PURE__ */ jsx15(
+        TableHeader,
+        {
+          className: cn(stickyHeader && "sticky top-0 z-10 bg-card"),
+          children: table.getHeaderGroups().map((group) => /* @__PURE__ */ jsx15(TableRow, { className: "hover:bg-transparent", children: group.headers.map((header) => {
+            const canSort = header.column.getCanSort();
+            const dir = header.column.getIsSorted();
+            const label = header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext());
+            return /* @__PURE__ */ jsx15(
+              TableHead,
               {
-                type: "button",
-                "data-slot": "button",
-                onClick: header.column.getToggleSortingHandler(),
-                className: "-mx-1 inline-flex cursor-pointer items-center gap-1 rounded-field border-0 bg-transparent px-1 py-0.5 font-medium text-inherit outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                children: [
-                  label,
-                  dir === "asc" ? /* @__PURE__ */ jsx15(ArrowUp, { "aria-hidden": "true", className: "size-3.5" }) : dir === "desc" ? /* @__PURE__ */ jsx15(ArrowDown, { "aria-hidden": "true", className: "size-3.5" }) : /* @__PURE__ */ jsx15(
-                    ArrowUpDown,
-                    {
-                      "aria-hidden": "true",
-                      className: "size-3.5 opacity-50"
-                    }
-                  )
-                ]
-              }
-            ) : label
-          },
-          header.id
-        );
-      }) }, group.id)) }),
+                "aria-sort": dir === "asc" ? "ascending" : dir === "desc" ? "descending" : canSort ? "none" : void 0,
+                className: header.column.columnDef.meta?.headerClassName,
+                children: canSort ? /* @__PURE__ */ jsxs11(
+                  "button",
+                  {
+                    type: "button",
+                    "data-slot": "button",
+                    onClick: header.column.getToggleSortingHandler(),
+                    className: "-mx-1 inline-flex cursor-pointer items-center gap-1 rounded-field border-0 bg-transparent px-1 py-0.5 font-medium text-inherit outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    children: [
+                      label,
+                      dir === "asc" ? /* @__PURE__ */ jsx15(ArrowUp, { "aria-hidden": "true", className: "size-3.5" }) : dir === "desc" ? /* @__PURE__ */ jsx15(ArrowDown, { "aria-hidden": "true", className: "size-3.5" }) : /* @__PURE__ */ jsx15(
+                        ArrowUpDown,
+                        {
+                          "aria-hidden": "true",
+                          className: "size-3.5 opacity-50"
+                        }
+                      )
+                    ]
+                  }
+                ) : label
+              },
+              header.id
+            );
+          }) }, group.id))
+        }
+      ),
       /* @__PURE__ */ jsx15(TableBody, { children: loading ? Array.from({ length: Math.min(effectivePageSize || 5, 8) }, (_, i) => /* @__PURE__ */ jsx15(TableRow, { className: "hover:bg-transparent", children: Array.from({ length: columnCount }, (_2, j) => /* @__PURE__ */ jsx15(TableCell, { children: /* @__PURE__ */ jsx15(Skeleton, { className: "h-4 w-full max-w-40" }) }, j)) }, `s${i}`)) : rows.length === 0 ? /* @__PURE__ */ jsx15(TableRow, { className: "hover:bg-transparent", children: /* @__PURE__ */ jsx15(
         TableCell,
         {
@@ -2924,8 +2937,12 @@ function SidebarProvider({
   visible = true
 }) {
   const [pinnedCollapsed, setPinned] = React18.useState(
-    () => expand === "hover" ? true : readStored(storageKey, defaultCollapsed)
+    expand === "hover" ? true : defaultCollapsed
   );
+  React18.useEffect(() => {
+    if (expand === "hover" || !storageKey) return;
+    setPinned(readStored(storageKey, defaultCollapsed));
+  }, [expand, storageKey, defaultCollapsed]);
   const [hovered, setHovered] = React18.useState(false);
   const [held, holdOpen] = React18.useState(false);
   const collapsed = held ? false : expand === "hover" ? !hovered : pinnedCollapsed;
@@ -3107,12 +3124,14 @@ var SidebarItem = React18.forwardRef(
     const element = !href ? /* @__PURE__ */ jsx30(
       "button",
       {
+        ref,
         type: "button",
-        "data-slot": "button",
         "data-tour-id": tourId,
         "aria-current": shared["aria-current"],
-        className: shared.className,
         onClick,
+        ...props,
+        "data-slot": "button",
+        className: shared.className,
         children: content
       }
     ) : external ? /* @__PURE__ */ jsx30(
@@ -3127,7 +3146,17 @@ var SidebarItem = React18.forwardRef(
         ...props,
         children: content
       }
-    ) : /* @__PURE__ */ jsx30(Link, { ref, href, onClick, ...shared, ...props, children: content });
+    ) : /* @__PURE__ */ jsx30(
+      Link,
+      {
+        ref,
+        href,
+        onClick,
+        ...shared,
+        ...props,
+        children: content
+      }
+    );
     if (!collapsed) return element;
     return /* @__PURE__ */ jsxs21(Tooltip, { children: [
       /* @__PURE__ */ jsx30(TooltipTrigger, { asChild: true, children: element }),
