@@ -2,13 +2,29 @@ import { defineConfig } from "tsup";
 
 export default defineConfig([
   {
-    entry: { index: "src/index.ts", "undo-toast": "src/ui/undo-toast.tsx" },
+    entry: {
+      index: "src/index.ts",
+      "undo-toast": "src/ui/undo-toast.tsx",
+      toast: "src/ui/toaster.tsx",
+      command: "src/ui/command.tsx",
+      markdown: "src/ui/markdown.tsx",
+    },
     format: ["esm"],
     dts: true,
     target: "es2022",
     // Next.js App Router: komponentit ovat asiakaskomponentteja.
     banner: { js: '"use client";' },
-    external: ["react", "react-dom", "sonner", "radix-ui", "lucide-react"],
+    external: [
+      "react",
+      "react-dom",
+      "sonner",
+      "radix-ui",
+      "lucide-react",
+      "cmdk",
+      "react-markdown",
+      "remark-gfm",
+      "@tanstack/react-table",
+    ],
   },
   {
     // Palvelinkomponenteissa käytettävät apurit: ei "use client" -banneria.
