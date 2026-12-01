@@ -17,10 +17,11 @@ interface MarkdownProps {
     size?: "sm" | "md";
     nofollow?: boolean;
     shiftHeadings?: boolean;
+    linkTone?: "strong" | "primary" | "inherit";
     className?: string;
     /** Lisää tai korvaa elementtien renderöijiä. */
     components?: Components;
 }
-declare function Markdown({ children, size, nofollow, shiftHeadings, className, components, }: MarkdownProps): React.JSX.Element;
+declare function Markdown({ children, size, nofollow, shiftHeadings, linkTone, className, components, }: MarkdownProps): React.JSX.Element;
 
 export { Markdown, type MarkdownProps };

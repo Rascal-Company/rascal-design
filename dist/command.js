@@ -5,11 +5,9 @@ import {
   DialogContent,
   DialogDescription,
   DialogHeader,
-  DialogTitle
-} from "./chunk-2XBEKHZ6.js";
-import {
+  DialogTitle,
   cn
-} from "./chunk-VY6E5QWB.js";
+} from "./chunk-K4YYSP33.js";
 
 // src/ui/command.tsx
 import * as React from "react";

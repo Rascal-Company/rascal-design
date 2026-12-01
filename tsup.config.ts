@@ -7,7 +7,6 @@ export default defineConfig([
       "undo-toast": "src/ui/undo-toast.tsx",
       toast: "src/ui/toaster.tsx",
       command: "src/ui/command.tsx",
-      markdown: "src/ui/markdown.tsx",
     },
     format: ["esm"],
     dts: true,
@@ -27,11 +26,14 @@ export default defineConfig([
     ],
   },
   {
-    // Palvelinkomponenteissa käytettävät apurit: ei "use client" -banneria.
-    entry: { utils: "src/utils.ts" },
+    // Palvelinkomponenteissa käytettävät: ei "use client" -banneria.
+    // Markdown on oma vientinsä, jotta palvelinkomponentti voi antaa sille
+    // components-funktioita (rascal-pagesin julkinen blogi).
+    entry: { utils: "src/utils.ts", markdown: "src/ui/markdown.tsx" },
     format: ["esm"],
     dts: true,
     target: "es2022",
+    external: ["react", "react-dom", "react-markdown", "remark-gfm"],
   },
   {
     entry: {

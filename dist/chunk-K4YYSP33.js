@@ -1,7 +1,29 @@
 "use client";
-import {
-  cn
-} from "./chunk-VY6E5QWB.js";
+
+// src/lib/utils.ts
+import { clsx } from "clsx";
+import { extendTailwindMerge } from "tailwind-merge";
+var twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: [
+        "caption",
+        "body-sm",
+        "body",
+        "title-sm",
+        "title",
+        "headline",
+        "display"
+      ],
+      radius: ["field", "card"],
+      shadow: ["flat", "raised", "overlay"],
+      ease: ["standard"]
+    }
+  }
+});
+function cn(...inputs) {
+  return twMerge(clsx(inputs));
+}
 
 // src/ui/button.tsx
 import * as React from "react";
@@ -258,7 +280,7 @@ var DialogTitle = React2.forwardRef(function DialogTitle2({
     {
       ref,
       "data-slot": "dialog-title",
-      className: cn("text-lg leading-none font-semibold", className),
+      className: cn("text-title-sm leading-tight font-semibold", className),
       ...props
     }
   );
@@ -272,13 +294,14 @@ var DialogDescription = React2.forwardRef(function DialogDescription2({
     {
       ref,
       "data-slot": "dialog-description",
-      className: cn("text-sm text-muted-foreground", className),
+      className: cn("text-body-sm text-muted-foreground", className),
       ...props
     }
   );
 });
 
 export {
+  cn,
   buttonVariants,
   Button,
   Dialog,

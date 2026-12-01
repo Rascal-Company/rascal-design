@@ -136,9 +136,16 @@ export function SidebarProvider({
   storageKey,
   visible = true,
 }: SidebarProviderProps) {
-  const [pinnedCollapsed, setPinned] = React.useState(() =>
-    expand === "hover" ? true : readStored(storageKey, defaultCollapsed),
+  // Ensimmäinen renderöinti käyttää aina oletusta, jotta palvelimen ja
+  // selaimen HTML täsmäävät (Next.js-hydraatio). Tallennettu valinta
+  // luetaan vasta mountin jälkeen.
+  const [pinnedCollapsed, setPinned] = React.useState(
+    expand === "hover" ? true : defaultCollapsed,
   );
+  React.useEffect(() => {
+    if (expand === "hover" || !storageKey) return;
+    setPinned(readStored(storageKey, defaultCollapsed));
+  }, [expand, storageKey, defaultCollapsed]);
   const [hovered, setHovered] = React.useState(false);
   const [held, holdOpen] = React.useState(false);
 
@@ -351,7 +358,7 @@ const itemClass = (active: boolean | undefined) =>
       : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
   );
 
-export const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>(
+export const SidebarItem = React.forwardRef<HTMLElement, SidebarItemProps>(
   function SidebarItem(
     { href, icon, label, active, badge, tag, external, tourId, className, onClick, ...props },
     ref,
@@ -395,18 +402,20 @@ export const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>
 
     const element = !href ? (
       <button
+        ref={ref as React.Ref<HTMLButtonElement>}
         type="button"
-        data-slot="button"
         data-tour-id={tourId}
         aria-current={shared["aria-current"]}
-        className={shared.className}
         onClick={onClick as unknown as React.MouseEventHandler<HTMLButtonElement>}
+        {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+        data-slot="button"
+        className={shared.className}
       >
         {content}
       </button>
     ) : external ? (
       <a
-        ref={ref}
+        ref={ref as React.Ref<HTMLAnchorElement>}
         href={href}
         target="_blank"
         rel="noopener noreferrer"
@@ -417,7 +426,13 @@ export const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>
         {content}
       </a>
     ) : (
-      <Link ref={ref} href={href} onClick={onClick} {...shared} {...props}>
+      <Link
+        ref={ref as React.Ref<HTMLAnchorElement>}
+        href={href}
+        onClick={onClick}
+        {...shared}
+        {...props}
+      >
         {content}
       </Link>
     );

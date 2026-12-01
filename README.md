@@ -19,7 +19,7 @@ Sovellukset näyttävät samalta. Pinnat, teksti, pyöristykset, syvyys, tilavä
 | `@rascal/theme/ui` (listat ja paneelit) | `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent` ja reittivälilehdet `NavTabs`; `Table`-osat ja `DataTable` (TanStack: lajittelu, sivutus, valinta, selain- tai palvelintila); `Pagination`; `SearchInput`; `Sheet` (`side="bottom"` mobiilin alapaneeli, `"right"` sivupaneeli). |
 | `@rascal/theme/ui/toast` | `Toaster` (kerran juuressa), `toast`, `showToast(message, type)`, `showUndoToast`. Vaatii `sonner`in. |
 | `@rascal/theme/ui/command` | `CommandPalette` (⌘K), `useCommandPaletteShortcut`, `openCommandPalette()` ja `Command*`-osat valitsimiin. |
-| `@rascal/theme/ui/markdown` | `Markdown` (react-markdown + GFM, ei raakaa HTML:ää, `nofollow`, `shiftHeadings`). |
+| `@rascal/theme/ui/markdown` | `Markdown` (react-markdown + GFM, ei raakaa HTML:ää, `nofollow`, `shiftHeadings`, `linkTone`). Palvelinturvallinen: ei "use client" -banneria. |
 | `@rascal/theme/ui/undo-toast` | `showUndoToast` (vaatii `sonner`in sovelluksessa). |
 | `npx rascal-design-check` | Vahti: laskee rikkomukset (hex, Tailwind-sävyt, text-[Npx], raa'at `<button>`it, inline-tyylit, liukuvärit, lasi) ja vertaa repon lähtötasoon. Luvut saavat vain laskea. |
 | `npx rascal-design-codemod` | Mekaaninen siirto: `colors` (sävyt rooleiksi, `--accent blue` CRM:lle) ja `text` (text-[Npx] asteikkoon). |
@@ -27,7 +27,7 @@ Sovellukset näyttävät samalta. Pinnat, teksti, pyöristykset, syvyys, tilavä
 ## Käyttöönotto
 
 ```bash
-npm i "@rascal/theme@https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.4.0.tar.gz"
+npm i "@rascal/theme@https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.4.1.tar.gz"
 ```
 
 Sovelluksen pää-CSS:
