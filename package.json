@@ -1,6 +1,6 @@
 {
   "name": "@rascal/theme",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Rascalin yhteinen tyylikirjasto: tokenit (Tailwind v4), komponentit ja vahti kaikille Rascalin fronteille",
   "type": "module",
   "sideEffects": [
@@ -19,6 +19,18 @@
     "./ui/undo-toast": {
       "types": "./dist/undo-toast.d.ts",
       "import": "./dist/undo-toast.js"
+    },
+    "./ui/toast": {
+      "types": "./dist/toast.d.ts",
+      "import": "./dist/toast.js"
+    },
+    "./ui/command": {
+      "types": "./dist/command.d.ts",
+      "import": "./dist/command.js"
+    },
+    "./ui/markdown": {
+      "types": "./dist/markdown.d.ts",
+      "import": "./dist/markdown.js"
     },
     "./check": {
       "types": "./dist/cli/check.d.ts",
@@ -42,10 +54,14 @@
     "check": "npm run typecheck && npm test && npm run build && git diff --exit-code -- dist"
   },
   "dependencies": {
+    "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
     "lucide-react": "^0.525.0",
     "radix-ui": "^1.4.3",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.6.0"
   },
   "peerDependencies": {

@@ -1,8 +1,11 @@
 import { ClassValue } from 'clsx';
 import * as React$1 from 'react';
-import { AlertDialog as AlertDialog$1, Checkbox as Checkbox$1, Dialog as Dialog$1, DropdownMenu as DropdownMenu$1, Label as Label$1, Popover as Popover$1, Select as Select$1, Separator as Separator$1, Switch as Switch$1, Tooltip as Tooltip$1 } from 'radix-ui';
+import { AlertDialog as AlertDialog$1, Checkbox as Checkbox$1, DropdownMenu as DropdownMenu$1, Label as Label$1, Popover as Popover$1, Select as Select$1, Separator as Separator$1, Dialog, Switch as Switch$1, Tabs as Tabs$1, Tooltip as Tooltip$1 } from 'radix-ui';
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import { VariantProps } from 'class-variance-authority';
+import { ColumnDef, SortingState } from '@tanstack/react-table';
+export { ColumnDef, SortingState } from '@tanstack/react-table';
+export { D as Dialog, a as DialogClose, b as DialogContent, c as DialogDescription, d as DialogFooter, e as DialogHeader, f as DialogOverlay, g as DialogPortal, h as DialogTitle, i as DialogTrigger } from './dialog-DpRR_Dfe.js';
 
 declare function cn(...inputs: ClassValue[]): string;
 
@@ -74,6 +77,77 @@ declare function RascalLinkProvider({ component, children, }: {
 declare function useRascalLink(): RascalLinkComponent;
 
 /**
+ * AccountMenu (RAS-1641): tilivalikko ja tuotteen vaihto, sama kaikissa
+ * Rascalin sovelluksissa. Järjestys on aina sama:
+ *
+ *   yritys → henkilö → Hallitse tiliä → brändit → tuotteet → Kirjaudu ulos
+ *
+ * Kirjasto ei hae mitään. Sovellus antaa profiilin, tuotteet ja brändit
+ * (`@rascal/auth`: fetchProfile, fetchProducts) ja toiminnot.
+ * Uloskirjautuminen on `onSignOut` (asiakas) tai `signOutAction`
+ * (Next.js:n palvelintoiminto lomakkeella).
+ */
+declare const ACCOUNT_MANAGE_URL = "https://id.rascalai.fi/account";
+interface AccountUser {
+    name?: string | null;
+    email?: string | null;
+    avatarUrl?: string | null;
+}
+interface AccountCompany {
+    name: string;
+    logoUrl?: string | null;
+}
+interface AccountProduct {
+    slug: string;
+    name: string;
+    href: string;
+    icon?: React$1.ReactNode;
+}
+interface AccountBrand {
+    id: string;
+    name: string;
+    /** Pieni merkki, esim. "Päätili" tai "Lisäbrändi". */
+    tag?: string;
+}
+interface AccountMenuLabels {
+    manageAccount: string;
+    brands: string;
+    addBrand: string;
+    products: string;
+    signOut: string;
+}
+declare const DEFAULT_ACCOUNT_MENU_LABELS: AccountMenuLabels;
+interface AccountMenuProps {
+    /** Avaaja; oletus AccountAvatar. */
+    children?: React$1.ReactNode;
+    user: AccountUser;
+    company?: AccountCompany | null;
+    manageAccountHref?: string;
+    products?: readonly AccountProduct[];
+    currentProduct?: string;
+    /** Brändin vaihto näkyy, kun brändejä on vähintään kaksi tai onAddBrand on annettu. */
+    brands?: readonly AccountBrand[];
+    currentBrandId?: string;
+    switchingBrandId?: string | null;
+    brandError?: string | null;
+    onSwitchBrand?: (id: string) => void;
+    onAddBrand?: () => void;
+    onSignOut?: () => void;
+    /** Next.js: palvelintoiminto, joka ajetaan lomakkeella. */
+    signOutAction?: (formData: FormData) => void | Promise<void>;
+    align?: "start" | "center" | "end";
+    side?: "top" | "right" | "bottom" | "left";
+    labels?: Partial<AccountMenuLabels>;
+}
+declare function AccountAvatar({ user, company, size, className, }: {
+    user: AccountUser;
+    company?: AccountCompany | null;
+    size?: "sm" | "md";
+    className?: string;
+}): React$1.JSX.Element;
+declare function AccountMenu({ children, user, company, manageAccountHref, products, currentProduct, brands, currentBrandId, switchingBrandId, brandError, onSwitchBrand, onAddBrand, onSignOut, signOutAction, align, side, labels: labelsProp, }: AccountMenuProps): React$1.JSX.Element;
+
+/**
  * ActionCard (tyylikirjasto, RAS-1623): "Mitä minun pitää tehdä?". Yksi asia,
  * syy ja yksi toiminto. Sivun ylin kerros.
  *
@@ -124,8 +198,8 @@ type TextSize = "sm" | "md" | "xs" | "lg";
 type LegacySize = "default" | "small" | "xl";
 type ButtonSize = TextSize | IconSize | LegacySize;
 declare const buttonVariants: (props?: ({
-    variant?: "link" | "primary" | "secondary" | "ghost" | "destructive" | "success" | null | undefined;
-    size?: "icon" | "icon-xs" | "icon-sm" | "icon-lg" | "sm" | "md" | "xs" | "lg" | null | undefined;
+    variant?: "link" | "destructive" | "primary" | "secondary" | "ghost" | "success" | null | undefined;
+    size?: "sm" | "md" | "icon" | "icon-xs" | "icon-sm" | "icon-lg" | "xs" | "lg" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 type BaseProps = Omit<React$1.ComponentProps<"button">, "aria-label"> & {
     variant?: ButtonVariant | LegacyButtonVariant;
@@ -200,7 +274,7 @@ declare const AlertDialogAction: React$1.ForwardRefExoticComponent<Omit<AlertDia
 declare const AlertDialogCancel: React$1.ForwardRefExoticComponent<Omit<AlertDialog$1.AlertDialogCancelProps & React$1.RefAttributes<HTMLButtonElement> & Pick<TextButtonProps, "size" | "variant">, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 
 declare const badgeVariants: (props?: ({
-    variant?: "link" | "secondary" | "ghost" | "destructive" | "default" | "outline" | null | undefined;
+    variant?: "link" | "default" | "destructive" | "secondary" | "ghost" | "outline" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 type BadgeProps = React$1.ComponentProps<"span"> & VariantProps<typeof badgeVariants> & {
     asChild?: boolean;
@@ -334,7 +408,7 @@ declare const Checkbox: React$1.ForwardRefExoticComponent<Omit<Checkbox$1.Checkb
  */
 type ChipTone = "neutral" | "primary" | "success" | "warning" | "destructive" | "info";
 declare const chipVariants: (props?: ({
-    tone?: "primary" | "destructive" | "success" | "warning" | "neutral" | "info" | null | undefined;
+    tone?: "destructive" | "primary" | "success" | "warning" | "neutral" | "info" | null | undefined;
     size?: "sm" | "md" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface ChipProps extends React$1.ComponentProps<"span"> {
@@ -344,23 +418,92 @@ interface ChipProps extends React$1.ComponentProps<"span"> {
 }
 declare function Chip({ tone, size, icon, className, children, ...props }: ChipProps): React$1.JSX.Element;
 
-declare function Dialog({ ...props }: React$1.ComponentProps<typeof Dialog$1.Root>): React$1.JSX.Element;
-declare const DialogTrigger: React$1.ForwardRefExoticComponent<Omit<Dialog$1.DialogTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
-declare function DialogPortal({ ...props }: React$1.ComponentProps<typeof Dialog$1.Portal>): React$1.JSX.Element;
-declare const DialogClose: React$1.ForwardRefExoticComponent<Omit<Dialog$1.DialogCloseProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
-declare const DialogOverlay: React$1.ForwardRefExoticComponent<Omit<Dialog$1.DialogOverlayProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-declare const DialogContent: React$1.ForwardRefExoticComponent<Omit<Dialog$1.DialogContentProps & React$1.RefAttributes<HTMLDivElement> & {
-    overlayClassName?: string;
-    showCloseButton?: boolean;
-    modal?: boolean;
-    zoom?: boolean;
-}, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-declare const DialogHeader: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-declare const DialogFooter: React$1.ForwardRefExoticComponent<Omit<React$1.ClassAttributes<HTMLDivElement> & React$1.HTMLAttributes<HTMLDivElement> & {
-    showCloseButton?: boolean;
-}, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
-declare const DialogTitle: React$1.ForwardRefExoticComponent<Omit<Dialog$1.DialogTitleProps & React$1.RefAttributes<HTMLHeadingElement>, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>;
-declare const DialogDescription: React$1.ForwardRefExoticComponent<Omit<Dialog$1.DialogDescriptionProps & React$1.RefAttributes<HTMLParagraphElement>, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>;
+/**
+ * Pagination (RAS-1641): listan sivutus. Vasemmalla mitä näytetään
+ * ("21–40 / 134"), oikealla Edellinen ja Seuraava sekä sivunumerot, kun
+ * sivuja on muutama. Sivut ovat 1-pohjaisia.
+ *
+ * Tekstit ovat suomeksi; `labels` vaihtaa ne (i18n sovelluksesta).
+ */
+interface PaginationLabels {
+    previous: string;
+    next: string;
+    /** "21–40 / 134" */
+    range: (from: number, to: number, total: number) => string;
+    page: (page: number) => string;
+    nav: string;
+    /** Rivimäärävalitsimen nimi, esim. "Rivejä sivulla". */
+    pageSize: string;
+}
+declare const DEFAULT_PAGINATION_LABELS: PaginationLabels;
+interface PaginationProps extends Omit<React$1.ComponentProps<"nav">, "onChange"> {
+    page: number;
+    pageSize: number;
+    total: number;
+    onPageChange: (page: number) => void;
+    labels?: Partial<PaginationLabels>;
+    /** Montako sivunumeroa enintään näytetään; 0 piilottaa numerot. */
+    maxPageButtons?: number;
+    /** Rivimäärävaihtoehdot (esim. [25, 50, 100]); näkyy kun onPageSizeChange on annettu. */
+    pageSizeOptions?: readonly number[];
+    onPageSizeChange?: (pageSize: number) => void;
+}
+/** Sivunumerot ja aukot ("…"), aina mukana ensimmäinen ja viimeinen. */
+declare function pageWindow(page: number, pageCount: number, max: number): Array<number | "gap">;
+declare function Pagination({ page, pageSize, total, onPageChange, labels: labelsProp, maxPageButtons, pageSizeOptions, onPageSizeChange, className, ...props }: PaginationProps): React$1.JSX.Element;
+
+/**
+ * DataTable (RAS-1641): lista, jossa on lajittelu, sivutus ja valinta.
+ * Rakennettu TanStack Tablen päälle.
+ *
+ * Kaksi tilaa:
+ * - Palvelin (CRM): anna `sorting` + `onSortingChange` ja `page`,
+ *   `pageSize`, `totalCount` + `onPageChange`. Data on valmiiksi yhden
+ *   sivun mittainen ja järjestetty.
+ * - Selain: jätä nämä pois, niin taulukko lajittelee ja sivuttaa itse
+ *   (`pageSize` riittää sivutukseen).
+ *
+ * Rivin klikkaus ei laukea, kun painetaan rivin sisällä olevaa painiketta,
+ * linkkiä, kenttää tai elementtiä, jolla on `data-no-row-click`.
+ *
+ * Sarakkeen `meta.headerClassName` ja `meta.cellClassName` lisäävät luokat
+ * otsikkoon ja soluihin (esim. `text-right numeric`).
+ */
+declare module "@tanstack/react-table" {
+    interface ColumnMeta<TData, TValue> {
+        headerClassName?: string;
+        cellClassName?: string;
+    }
+}
+
+interface DataTableProps<TData> {
+    columns: ColumnDef<TData, any>[];
+    data: TData[];
+    /** Rivin pysyvä tunniste valintaa varten; oletus rivin indeksi. */
+    getRowId?: (row: TData, index: number) => string;
+    sorting?: SortingState;
+    onSortingChange?: (sorting: SortingState) => void;
+    page?: number;
+    pageSize?: number;
+    totalCount?: number;
+    onPageChange?: (page: number) => void;
+    onPageSizeChange?: (pageSize: number) => void;
+    pageSizeOptions?: readonly number[];
+    paginationLabels?: Partial<PaginationLabels>;
+    enableSelection?: boolean;
+    selectedIds?: readonly string[];
+    onSelectionChange?: (ids: string[]) => void;
+    selectAllLabel?: string;
+    selectRowLabel?: string;
+    onRowClick?: (row: TData) => void;
+    getRowClassName?: (row: TData) => string | undefined;
+    loading?: boolean;
+    emptyMessage?: React$1.ReactNode;
+    className?: string;
+}
+/** Painettiinko rivin sisällä olevaa omaa toimintoa? */
+declare function isInteractiveTarget(target: EventTarget | null, row: HTMLElement): boolean;
+declare function DataTable<TData>({ columns, data, getRowId, sorting: sortingProp, onSortingChange, page, pageSize, totalCount, onPageChange, onPageSizeChange, pageSizeOptions, paginationLabels, enableSelection, selectedIds, onSelectionChange, selectAllLabel, selectRowLabel, onRowClick, getRowClassName, loading, emptyMessage, className, }: DataTableProps<TData>): React$1.JSX.Element;
 
 declare function DropdownMenu({ ...props }: React$1.ComponentProps<typeof DropdownMenu$1.Root>): React$1.JSX.Element;
 declare function DropdownMenuPortal({ ...props }: React$1.ComponentProps<typeof DropdownMenu$1.Portal>): React$1.JSX.Element;
@@ -463,6 +606,50 @@ interface NoticeProps extends Omit<React$1.HTMLAttributes<HTMLDivElement>, "titl
 declare function Notice({ tone, surface, size, title, icon, action, onDismiss, dismissLabel, className, children, ...props }: NoticeProps): React$1.JSX.Element;
 
 /**
+ * NotificationBell (RAS-1641): ilmoituskello ja lista, sama kaikissa
+ * sovelluksissa. Kirjasto ei hae mitään: sovellus antaa ilmoitukset,
+ * lukemattomien määrän ja toiminnot (React Query, realtime).
+ *
+ * - Laskuri näyttää "99+" yli 99:n.
+ * - Rivin painallus merkitsee luetuksi (`onOpenItem`) ja sulkee listan;
+ *   rivin linkki tulee `href`istä.
+ * - `tone="sidebar"` tummaan sivupalkkiin, `"default"` vaaleaan yläpalkkiin.
+ */
+interface NotificationItem {
+    id: string;
+    title: React$1.ReactNode;
+    body?: React$1.ReactNode;
+    createdAt: Date | string;
+    read?: boolean;
+    href?: string;
+}
+interface NotificationBellLabels {
+    title: string;
+    bell: (unread: number) => string;
+    empty: string;
+    markAllRead: string;
+    dismiss: string;
+}
+declare const DEFAULT_NOTIFICATION_LABELS: NotificationBellLabels;
+interface NotificationBellProps {
+    items: readonly NotificationItem[];
+    unreadCount: number;
+    onOpenItem?: (item: NotificationItem) => void;
+    onDismiss?: (item: NotificationItem) => void;
+    onMarkAllRead?: () => void;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    tone?: "default" | "sidebar";
+    side?: "top" | "right" | "bottom" | "left";
+    align?: "start" | "center" | "end";
+    labels?: Partial<NotificationBellLabels>;
+    formatDate?: (date: Date) => string;
+    className?: string;
+}
+declare function formatNotificationDate(date: Date): string;
+declare function NotificationBell({ items, unreadCount, onOpenItem, onDismiss, onMarkAllRead, open: openProp, onOpenChange, tone, side, align, labels: labelsProp, formatDate, className, }: NotificationBellProps): React$1.JSX.Element;
+
+/**
  * PageHeader (Suunta D): sivun ylin rivi. Pieni label kertoo, missä ollaan
  * ("Strategia · joulukuu"), ja otsikko on LAUSE, joka kertoo tilanteen
  * ("Kaksi julkaisua jäljessä. Kolme karusellia korjaa sen."). Ei koskaan
@@ -500,6 +687,24 @@ declare const PopoverAnchor: React$1.ForwardRefExoticComponent<Omit<Popover$1.Po
 declare const PopoverHeader: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 declare const PopoverTitle: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 declare const PopoverDescription: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>;
+
+/**
+ * SearchInput (RAS-1641): hakukenttä listan tai asetusten päällä.
+ * Suurennuslasi vasemmalla, tyhjennys oikealla kun kentässä on tekstiä.
+ * Escape tyhjentää. `onValueChange` saa pelkän arvon; `debounceMs`
+ * viivästää sitä (palvelinhaku listan päällä), tyhjennys menee heti.
+ *
+ * Koko sovelluksen haku on CommandPalette (⌘K), ei tämä.
+ */
+interface SearchInputProps extends Omit<React$1.ComponentProps<"input">, "type" | "size"> {
+    onValueChange?: (value: string) => void;
+    /** Viive millisekunteina ennen onValueChangea; oletus 0. */
+    debounceMs?: number;
+    /** Tyhjennä-painikkeen nimi ruudunlukijalle. */
+    clearLabel?: string;
+    size?: "sm" | "md";
+}
+declare const SearchInput: React$1.ForwardRefExoticComponent<Omit<SearchInputProps, "ref"> & React$1.RefAttributes<HTMLInputElement>>;
 
 /**
  * SegmentedControl (Suunta D): yksi valinta muutamasta näkymästä tai
@@ -574,6 +779,151 @@ declare function SelectableTile(props: SelectableTileProps): React$1.JSX.Element
 
 declare function Separator({ className, orientation, decorative, ...props }: React$1.ComponentProps<typeof Separator$1.Root>): React$1.JSX.Element;
 
+/**
+ * Sheet (RAS-1641): paneeli, joka liukuu ruudun reunasta.
+ *
+ * - `side="bottom"`: mobiilin alapaneeli (lisävalikko, uusi julkaisu).
+ *   Kahva ylhäällä, enintään 85 % ruudun korkeudesta, turva-alue alhaalla.
+ * - `side="right"` (oletus) / `"left"`: sivupaneeli lomakkeelle tai
+ *   yksityiskohdille (esim. mediaseurannan julkaisulomake).
+ *
+ * Radix Dialog: fokus pysyy paneelissa ja palaa avaajaan, Escape ja
+ * taustan painallus sulkevat, sivun vieritys lukittuu.
+ */
+declare function Sheet(props: React$1.ComponentProps<typeof Dialog.Root>): React$1.JSX.Element;
+declare const SheetTrigger: React$1.ForwardRefExoticComponent<Omit<Dialog.DialogTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
+declare const SheetClose: React$1.ForwardRefExoticComponent<Omit<Dialog.DialogCloseProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
+declare const SheetOverlay: React$1.ForwardRefExoticComponent<Omit<Dialog.DialogOverlayProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+declare const sideClass: {
+    readonly right: "inset-y-0 right-0 h-full w-full border-l sm:max-w-md data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right";
+    readonly left: "inset-y-0 left-0 h-full w-full border-r sm:max-w-md data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left";
+    readonly bottom: "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-card border-t pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom";
+};
+interface SheetContentProps extends React$1.ComponentProps<typeof Dialog.Content> {
+    side?: keyof typeof sideClass;
+    showCloseButton?: boolean;
+    /** Alapaneelin kahva; oletus näkyy alapaneelissa. */
+    showHandle?: boolean;
+    closeLabel?: string;
+    overlayClassName?: string;
+}
+declare const SheetContent: React$1.ForwardRefExoticComponent<Omit<SheetContentProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+declare function SheetHeader({ className, ...props }: React$1.ComponentProps<"div">): React$1.JSX.Element;
+declare function SheetBody({ className, ...props }: React$1.ComponentProps<"div">): React$1.JSX.Element;
+declare function SheetFooter({ className, ...props }: React$1.ComponentProps<"div">): React$1.JSX.Element;
+declare const SheetTitle: React$1.ForwardRefExoticComponent<Omit<Dialog.DialogTitleProps & React$1.RefAttributes<HTMLHeadingElement>, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>;
+declare const SheetDescription: React$1.ForwardRefExoticComponent<Omit<Dialog.DialogDescriptionProps & React$1.RefAttributes<HTMLParagraphElement>, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>;
+
+/**
+ * Sidebar (RAS-1641): sovelluksen sivupalkki ja navigaatiorivit, sama
+ * kaikissa Rascalin sovelluksissa.
+ *
+ * Kirjasto hoitaa ulkoasun ja käytöksen: kapea (70 px) ja leveä (240 px)
+ * tila, `--sidebar-width` sisällön marginaalia varten, osiot otsikoineen,
+ * aktiivinen rivi, laskurit, Beta-merkki ja vihjeet kapeassa tilassa.
+ * Sovellus antaa rivit, oikeudet, laskurien luvut ja reitin.
+ *
+ * Laajennus:
+ * - `expand="toggle"` (oletus): käyttäjä avaa ja sulkee napista, valinta
+ *   muistetaan (`storageKey`).
+ * - `expand="hover"`: palkki on kapea ja levenee hiiren alla.
+ * `holdOpen(true)` pitää palkin auki (esim. esittelykierros).
+ *
+ *   <SidebarProvider storageKey="rascal-sidebar-collapsed">
+ *     <Sidebar aria-label="Päävalikko">
+ *       <SidebarHeader>…</SidebarHeader>
+ *       <SidebarContent>
+ *         <SidebarSection title="Markkinointi">
+ *           <SidebarItem href="/posts" icon={<FileText />} label="Julkaisut"
+ *             active={isActivePath(pathname, "/posts")} badge={3} />
+ *         </SidebarSection>
+ *       </SidebarContent>
+ *       <SidebarFooter>…</SidebarFooter>
+ *     </Sidebar>
+ *     <main className="md:ml-[var(--sidebar-width)]">…</main>
+ *   </SidebarProvider>
+ *
+ * Sivupalkki näkyy vain md-leveydestä ylöspäin. Mobiilissa navigaatio on
+ * sovelluksen alapalkki ja Sheet side="bottom".
+ */
+declare const SIDEBAR_WIDTH_COLLAPSED = 70;
+declare const SIDEBAR_WIDTH_EXPANDED = 240;
+/** Onko `href` aktiivinen polulla? "/" vain tarkalla osumalla, muut etuliitteellä. */
+declare function isActivePath(pathname: string, href: string, options?: {
+    exact?: boolean;
+    matchPaths?: readonly string[];
+}): boolean;
+/**
+ * Paras osuma useasta rivistä: tarkka osuma voittaa, muuten pisin
+ * etuliite. Palauttaa voittajan hrefin tai null.
+ */
+declare function bestActiveHref(pathname: string, hrefs: readonly string[]): string | null;
+interface SidebarContextValue {
+    /** Onko palkki näkyvästi kapea juuri nyt. */
+    collapsed: boolean;
+    /** Käyttäjän valinta (toggle-tila). */
+    pinnedCollapsed: boolean;
+    setPinnedCollapsed: (collapsed: boolean) => void;
+    toggle: () => void;
+    expand: "toggle" | "hover";
+    setHovered: (hovered: boolean) => void;
+    holdOpen: (hold: boolean) => void;
+}
+declare function useSidebar(): SidebarContextValue;
+interface SidebarProviderProps {
+    children: React$1.ReactNode;
+    expand?: "toggle" | "hover";
+    defaultCollapsed?: boolean;
+    /** localStorage-avain toggle-valinnalle; ilman avainta ei muisteta. */
+    storageKey?: string;
+    /** false: palkki on piilossa (esim. asetussivu), leveys 0. */
+    visible?: boolean;
+}
+declare function SidebarProvider({ children, expand, defaultCollapsed, storageKey, visible, }: SidebarProviderProps): React$1.JSX.Element;
+interface SidebarProps extends React$1.ComponentProps<"aside"> {
+    "aria-label": string;
+}
+declare function Sidebar({ className, children, ...props }: SidebarProps): React$1.JSX.Element;
+declare function SidebarHeader({ className, ...props }: React$1.ComponentProps<"div">): React$1.JSX.Element;
+declare function SidebarContent({ className, ...props }: React$1.ComponentProps<"nav">): React$1.JSX.Element;
+declare function SidebarFooter({ className, ...props }: React$1.ComponentProps<"div">): React$1.JSX.Element;
+interface SidebarSectionProps extends Omit<React$1.ComponentProps<"div">, "title"> {
+    title?: React$1.ReactNode;
+    /** Voiko osion avata ja sulkea otsikosta. */
+    collapsible?: boolean;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}
+declare function SidebarSection({ title, collapsible, open: openProp, defaultOpen, onOpenChange, className, children, ...props }: SidebarSectionProps): React$1.JSX.Element;
+interface SidebarItemProps extends Omit<React$1.AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
+    /** Ilman hrefiä rivi on painike (onClick). */
+    href?: string;
+    icon: React$1.ReactNode;
+    label: string;
+    active?: boolean;
+    /** Laskuri, esim. lukemattomat. 0 tai undefined piilottaa. */
+    badge?: number;
+    /** Pieni merkki, esim. "Beta". */
+    tag?: string;
+    /** Ulkoinen linkki: tavallinen <a> uuteen välilehteen. */
+    external?: boolean;
+    tourId?: string;
+}
+declare const SidebarItem: React$1.ForwardRefExoticComponent<SidebarItemProps & React$1.RefAttributes<HTMLAnchorElement>>;
+declare function SidebarCollapseButton({ expandLabel, collapseLabel, className, }: {
+    expandLabel?: string;
+    collapseLabel?: string;
+    className?: string;
+}): React$1.JSX.Element | null;
+/** Organisaation tunnus palkin yläosaan: logo tai alkukirjain, nimi ja lisärivi. */
+declare function SidebarBrand({ name, logoUrl, subtitle, className, }: {
+    name: string;
+    logoUrl?: string | null;
+    subtitle?: string;
+    className?: string;
+}): React$1.JSX.Element;
+
 declare function Skeleton({ className, ...props }: React.ComponentProps<"div">): React$1.JSX.Element;
 
 /**
@@ -641,6 +991,45 @@ declare const Switch: React$1.ForwardRefExoticComponent<Omit<Switch$1.SwitchProp
     size?: "sm" | "default";
 }, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 
+/**
+ * Table (RAS-1641): taulukon perusosat. Kortin sisällä litteä, rivit
+ * erotetaan ohuella reunalla, otsikkorivi on pieni ja harmaa. Kapealla
+ * ruudulla taulukko vierii vaakaan omassa kehyksessään.
+ *
+ * Valmis lista sivutuksella, lajittelulla ja valinnalla: DataTable.
+ */
+declare const Table: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.TableHTMLAttributes<HTMLTableElement>, HTMLTableElement>, "ref"> & React$1.RefAttributes<HTMLTableElement>>;
+declare const TableHeader: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLTableSectionElement>, HTMLTableSectionElement>, "ref"> & React$1.RefAttributes<HTMLTableSectionElement>>;
+declare const TableBody: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLTableSectionElement>, HTMLTableSectionElement>, "ref"> & React$1.RefAttributes<HTMLTableSectionElement>>;
+declare const TableFooter: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLTableSectionElement>, HTMLTableSectionElement>, "ref"> & React$1.RefAttributes<HTMLTableSectionElement>>;
+declare const TableRow: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLTableRowElement>, HTMLTableRowElement>, "ref"> & React$1.RefAttributes<HTMLTableRowElement>>;
+declare const TableHead: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.ThHTMLAttributes<HTMLTableHeaderCellElement>, HTMLTableHeaderCellElement>, "ref"> & React$1.RefAttributes<HTMLTableCellElement>>;
+declare const TableCell: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.TdHTMLAttributes<HTMLTableDataCellElement>, HTMLTableDataCellElement>, "ref"> & React$1.RefAttributes<HTMLTableCellElement>>;
+declare const TableCaption: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLElement>, HTMLElement>, "ref"> & React$1.RefAttributes<HTMLTableCaptionElement>>;
+
+declare function Tabs({ className, ...props }: React$1.ComponentProps<typeof Tabs$1.Root>): React$1.JSX.Element;
+declare const TabsList: React$1.ForwardRefExoticComponent<Omit<Tabs$1.TabsListProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+interface TabsTriggerProps extends React$1.ComponentProps<typeof Tabs$1.Trigger> {
+    /** Pieni luku otsikon perässä, esim. odottavien määrä. */
+    count?: number;
+}
+declare const TabsTrigger: React$1.ForwardRefExoticComponent<Omit<TabsTriggerProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
+declare const TabsContent: React$1.ForwardRefExoticComponent<Omit<Tabs$1.TabsContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
+interface NavTabItem {
+    href: string;
+    label: React$1.ReactNode;
+    icon?: React$1.ReactNode;
+    count?: number;
+    /** Aktiivisuus tulee sovelluksen reitittimeltä. */
+    active?: boolean;
+}
+interface NavTabsProps extends React$1.ComponentProps<"nav"> {
+    items: readonly NavTabItem[];
+    /** Navigaation nimi ruudunlukijalle, esim. "Julkaisut". */
+    "aria-label": string;
+}
+declare function NavTabs({ items, className, ...props }: NavTabsProps): React$1.JSX.Element;
+
 declare const Textarea: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.TextareaHTMLAttributes<HTMLTextAreaElement>, HTMLTextAreaElement>, "ref"> & React$1.RefAttributes<HTMLTextAreaElement>>;
 
 declare function TooltipProvider({ delayDuration, ...props }: React$1.ComponentProps<typeof Tooltip$1.Provider>): React$1.JSX.Element;
@@ -648,4 +1037,4 @@ declare function Tooltip({ ...props }: React$1.ComponentProps<typeof Tooltip$1.R
 declare const TooltipTrigger: React$1.ForwardRefExoticComponent<Omit<Tooltip$1.TooltipTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 declare const TooltipContent: React$1.ForwardRefExoticComponent<Omit<Tooltip$1.TooltipContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 
-export { ActionCard, type ActionCardProps, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, Badge, type BadgeProps, BarChart, type BarChartProps, type BarDatum, BigNumber, type BigNumberProps, Button, type ButtonProps, type ButtonSize, type ButtonTextSize, type ButtonVariant, Card, type CardProps, type ChartSeries, type ChartTone, Checkbox, Chip, type ChipProps, type ChipTone, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, type EmptyStateProps, Input, type InputProps, Label, type LegacyButtonVariant, LineChart, type LineChartProps, ListRow, type ListRowProps, Notice, type NoticeProps, type NoticeTone, type Oklch, PaceChart, type PaceChartProps, type PaceMarker, PageHeader, type PageHeaderProps, Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, type RascalLinkComponent, type RascalLinkProps, RascalLinkProvider, SearchPill, type SearchPillProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, SelectableTile, type SelectableTileProps, Separator, Skeleton, StatTile, type StatTileProps, StatusLine, type StatusLineItem, type StatusLineProps, Switch, type TextButtonProps, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type TrendDirection, TrendLabel, type TrendLabelProps, type TrendTone, badgeVariants, barRatio, buttonVariants, chipVariants, cn, contrastRatio, cumulative, hexToLinearSrgb, linePath, noticeActionClass, noticeDestructiveActionClass, noticePrimaryActionClass, noticeVariants, oklchToLinearSrgb, parseOklch, relativeLuminance, seriesMax, tileClass, toneColor, useRascalLink };
+export { ACCOUNT_MANAGE_URL, AccountAvatar, type AccountBrand, type AccountCompany, AccountMenu, type AccountMenuLabels, type AccountMenuProps, type AccountProduct, type AccountUser, ActionCard, type ActionCardProps, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, Badge, type BadgeProps, BarChart, type BarChartProps, type BarDatum, BigNumber, type BigNumberProps, Button, type ButtonProps, type ButtonSize, type ButtonTextSize, type ButtonVariant, Card, type CardProps, type ChartSeries, type ChartTone, Checkbox, Chip, type ChipProps, type ChipTone, DEFAULT_ACCOUNT_MENU_LABELS, DEFAULT_NOTIFICATION_LABELS, DEFAULT_PAGINATION_LABELS, DataTable, type DataTableProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, type EmptyStateProps, Input, type InputProps, Label, type LegacyButtonVariant, LineChart, type LineChartProps, ListRow, type ListRowProps, type NavTabItem, NavTabs, type NavTabsProps, Notice, type NoticeProps, type NoticeTone, NotificationBell, type NotificationBellLabels, type NotificationBellProps, type NotificationItem, type Oklch, PaceChart, type PaceChartProps, type PaceMarker, PageHeader, type PageHeaderProps, Pagination, type PaginationLabels, type PaginationProps, Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, type RascalLinkComponent, type RascalLinkProps, RascalLinkProvider, SIDEBAR_WIDTH_COLLAPSED, SIDEBAR_WIDTH_EXPANDED, SearchInput, type SearchInputProps, SearchPill, type SearchPillProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, SelectableTile, type SelectableTileProps, Separator, Sheet, SheetBody, SheetClose, SheetContent, type SheetContentProps, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetTitle, SheetTrigger, Sidebar, SidebarBrand, SidebarCollapseButton, SidebarContent, SidebarFooter, SidebarHeader, SidebarItem, type SidebarItemProps, type SidebarProps, SidebarProvider, type SidebarProviderProps, SidebarSection, type SidebarSectionProps, Skeleton, StatTile, type StatTileProps, StatusLine, type StatusLineItem, type StatusLineProps, Switch, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, type TabsTriggerProps, type TextButtonProps, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type TrendDirection, TrendLabel, type TrendLabelProps, type TrendTone, badgeVariants, barRatio, bestActiveHref, buttonVariants, chipVariants, cn, contrastRatio, cumulative, formatNotificationDate, hexToLinearSrgb, isActivePath, isInteractiveTarget, linePath, noticeActionClass, noticeDestructiveActionClass, noticePrimaryActionClass, noticeVariants, oklchToLinearSrgb, pageWindow, parseOklch, relativeLuminance, seriesMax, tileClass, toneColor, useRascalLink, useSidebar };
