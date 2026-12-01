@@ -153,6 +153,7 @@
    Vaalea tila, oranssi aksentti (oletus)
    ====================================================================== */
 :root {
+  color-scheme: light;
   --sidebar-width: 70px;
   --radius: 0.625rem;
 
@@ -238,6 +239,7 @@
    Tumma tila, oranssi aksentti
    ====================================================================== */
 .dark {
+  color-scheme: dark;
   --background: #0c0a09;
   --foreground: #fafaf9;
   --card: #1c1917;
