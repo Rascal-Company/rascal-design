@@ -1,7 +1,6 @@
-"use client";
 import {
   cn
-} from "./chunk-VY6E5QWB.js";
+} from "./chunk-5FAIQYP7.js";
 
 // src/ui/markdown.tsx
 import ReactMarkdown from "react-markdown";
@@ -15,9 +14,11 @@ function Markdown({
   size = "sm",
   nofollow = false,
   shiftHeadings = false,
+  linkTone = "strong",
   className,
   components
 }) {
+  const linkColor = linkTone === "primary" ? "text-primary" : linkTone === "inherit" ? "text-inherit" : "text-primary-strong";
   const sm = size === "sm";
   const h = (level) => shiftHeadings ? Math.min(level + 1, 6) : level;
   const heading = (level, cls) => function Heading({ node: _node, ...props }) {
@@ -36,7 +37,10 @@ function Markdown({
         "a",
         {
           href,
-          className: "font-medium text-primary-strong underline underline-offset-2 hover:no-underline",
+          className: cn(
+            "font-medium underline underline-offset-2 hover:no-underline",
+            linkColor
+          ),
           ...external ? {
             target: "_blank",
             rel: nofollow ? "noopener noreferrer nofollow" : "noopener noreferrer"

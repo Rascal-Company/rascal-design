@@ -407,6 +407,13 @@ describe("Markdown", () => {
     expect(screen.getByRole("link", { name: "sisä" })).not.toHaveAttribute("target");
     expect(screen.getByRole("table")).toBeInTheDocument();
   });
+  test("linkTone vaihtaa linkin värin", () => {
+    const { rerender } = render(<Markdown>{"[a](/a)"}</Markdown>);
+    expect(screen.getByRole("link", { name: "a" })).toHaveClass("text-primary-strong");
+    rerender(<Markdown linkTone="primary">{"[a](/a)"}</Markdown>);
+    expect(screen.getByRole("link", { name: "a" })).toHaveClass("text-primary");
+    expect(screen.getByRole("link", { name: "a" })).not.toHaveClass("text-primary-strong");
+  });
   test("shiftHeadings laskee h1:n h2:ksi", () => {
     render(<Markdown shiftHeadings>{"# Otsikko"}</Markdown>);
     expect(screen.getByRole("heading", { level: 2, name: "Otsikko" })).toBeInTheDocument();
@@ -463,5 +470,15 @@ describe("toast", () => {
     showToast("Huom.");
     expect(toastFns.success).toHaveBeenCalledWith("Tallennettu.");
     expect(toastFns.info).toHaveBeenCalledWith("Huom.");
+  });
+});
+
+describe("vientien rajat", () => {
+  test("markdown-vienti on palvelinturvallinen, ui ja toast ovat asiakaskomponentteja", async () => {
+    const { readFileSync } = await import("node:fs");
+    const head = (f: string) => readFileSync(`${process.cwd()}/dist/${f}`, "utf8").slice(0, 40);
+    expect(head("markdown.js")).not.toContain("use client");
+    expect(head("index.js")).toContain("use client");
+    expect(head("toast.js")).toContain("use client");
   });
 });

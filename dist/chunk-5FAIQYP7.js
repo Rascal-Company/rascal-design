@@ -1,5 +1,3 @@
-"use client";
-
 // src/lib/utils.ts
 import { clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";

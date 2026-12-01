@@ -11,11 +11,9 @@ import {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
-  buttonVariants
-} from "./chunk-2XBEKHZ6.js";
-import {
+  buttonVariants,
   cn
-} from "./chunk-VY6E5QWB.js";
+} from "./chunk-K4YYSP33.js";
 
 // src/lib/chartGeometry.ts
 var fmt = (n) => Number(n.toFixed(4));
@@ -665,7 +663,7 @@ var AlertDialogTitle = React3.forwardRef(function AlertDialogTitle2({
       ref,
       "data-slot": "alert-dialog-title",
       className: cn(
-        "text-lg font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
+        "text-title-sm font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
         className
       ),
       ...props
@@ -681,7 +679,7 @@ var AlertDialogDescription = React3.forwardRef(function AlertDialogDescription2(
     {
       ref,
       "data-slot": "alert-dialog-description",
-      className: cn("text-sm text-muted-foreground", className),
+      className: cn("text-body-sm text-muted-foreground", className),
       ...props
     }
   );

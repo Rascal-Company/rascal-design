@@ -20,6 +20,7 @@ export interface MarkdownProps {
   size?: "sm" | "md";
   nofollow?: boolean;
   shiftHeadings?: boolean;
+  linkTone?: "strong" | "primary" | "inherit";
   className?: string;
   /** Lisää tai korvaa elementtien renderöijiä. */
   components?: Components;
@@ -34,9 +35,16 @@ export function Markdown({
   size = "sm",
   nofollow = false,
   shiftHeadings = false,
+  linkTone = "strong",
   className,
   components,
 }: MarkdownProps) {
+  const linkColor =
+    linkTone === "primary"
+      ? "text-primary"
+      : linkTone === "inherit"
+        ? "text-inherit"
+        : "text-primary-strong";
   const sm = size === "sm";
   const h = (level: 1 | 2 | 3 | 4) =>
     (shiftHeadings ? Math.min(level + 1, 6) : level) as 1 | 2 | 3 | 4 | 5 | 6;
@@ -58,7 +66,10 @@ export function Markdown({
       return (
         <a
           href={href}
-          className="font-medium text-primary-strong underline underline-offset-2 hover:no-underline"
+          className={cn(
+            "font-medium underline underline-offset-2 hover:no-underline",
+            linkColor,
+          )}
           {...(external
             ? {
                 target: "_blank",
