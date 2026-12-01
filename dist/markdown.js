@@ -18,6 +18,7 @@ function Markdown({
   className,
   components
 }) {
+  if (children == null || children === "") return null;
   const linkColor = linkTone === "primary" ? "text-primary" : linkTone === "inherit" ? "text-inherit" : "text-primary-strong";
   const sm = size === "sm";
   const h = (level) => shiftHeadings ? Math.min(level + 1, 6) : level;

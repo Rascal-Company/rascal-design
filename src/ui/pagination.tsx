@@ -19,10 +19,11 @@ import {
  * Tekstit ovat suomeksi; `labels` vaihtaa ne (i18n sovelluksesta).
  */
 export interface PaginationLabels {
-  previous: string;
-  next: string;
+  /** Näkyvä teksti; ruudunlukijan nimi tulee tästä, jos se on merkkijono. */
+  previous: React.ReactNode;
+  next: React.ReactNode;
   /** "21–40 / 134" */
-  range: (from: number, to: number, total: number) => string;
+  range: (from: number, to: number, total: number) => React.ReactNode;
   page: (page: number) => string;
   nav: string;
   /** Rivimäärävalitsimen nimi, esim. "Rivejä sivulla". */
@@ -136,7 +137,7 @@ export function Pagination({
             size="sm"
             onClick={() => onPageChange(current - 1)}
             disabled={current <= 1}
-            aria-label={labels.previous}
+            aria-label={typeof labels.previous === "string" ? labels.previous : undefined}
           >
             <ChevronLeft aria-hidden="true" />
             <span className="hidden sm:inline">{labels.previous}</span>
@@ -171,7 +172,7 @@ export function Pagination({
             size="sm"
             onClick={() => onPageChange(current + 1)}
             disabled={current >= pageCount}
-            aria-label={labels.next}
+            aria-label={typeof labels.next === "string" ? labels.next : undefined}
           >
             <span className="hidden sm:inline">{labels.next}</span>
             <ChevronRight aria-hidden="true" />

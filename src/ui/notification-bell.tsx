@@ -24,6 +24,8 @@ export interface NotificationItem {
   createdAt: Date | string;
   read?: boolean;
   href?: string;
+  /** Tyypin ikoni rivin alussa (lucide). */
+  icon?: React.ReactNode;
 }
 
 export interface NotificationBellLabels {
@@ -32,6 +34,7 @@ export interface NotificationBellLabels {
   empty: string;
   markAllRead: string;
   dismiss: string;
+  loading: string;
 }
 
 export const DEFAULT_NOTIFICATION_LABELS: NotificationBellLabels = {
@@ -40,6 +43,7 @@ export const DEFAULT_NOTIFICATION_LABELS: NotificationBellLabels = {
   empty: "Ei uusia ilmoituksia.",
   markAllRead: "Merkitse kaikki luetuiksi",
   dismiss: "Poista ilmoitus",
+  loading: "Ladataan…",
 };
 
 export interface NotificationBellProps {
@@ -54,8 +58,25 @@ export interface NotificationBellProps {
   side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
   labels?: Partial<NotificationBellLabels>;
+  /** Oletus: suhteellinen aika ("5 min sitten"), yli viikon vanhat päivämääränä. */
   formatDate?: (date: Date) => string;
+  loading?: boolean;
+  /** Virheteksti listan paikalle, esim. "Ilmoitusten haku epäonnistui." */
+  error?: React.ReactNode;
   className?: string;
+}
+
+/** "juuri nyt", "5 min sitten", "3 t sitten", "2 pv sitten", sitten päivämäärä. */
+export function formatRelativeTime(date: Date, now: Date = new Date()): string {
+  const sec = Math.round((now.getTime() - date.getTime()) / 1000);
+  if (sec < 60) return "juuri nyt";
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} min sitten`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} t sitten`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d} pv sitten`;
+  return formatNotificationDate(date);
 }
 
 export function formatNotificationDate(date: Date): string {
@@ -79,7 +100,9 @@ export function NotificationBell({
   side = "bottom",
   align = "end",
   labels: labelsProp,
-  formatDate = formatNotificationDate,
+  formatDate = (d: Date) => formatRelativeTime(d),
+  loading = false,
+  error,
   className,
 }: NotificationBellProps) {
   const labels = { ...DEFAULT_NOTIFICATION_LABELS, ...labelsProp };
@@ -133,7 +156,15 @@ export function NotificationBell({
             </button>
           )}
         </div>
-        {items.length === 0 ? (
+        {error ? (
+          <p role="alert" className="px-3 py-8 text-center text-body-sm text-destructive-strong">
+            {error}
+          </p>
+        ) : loading && items.length === 0 ? (
+          <p aria-busy="true" className="px-3 py-8 text-center text-body-sm text-muted-foreground">
+            {labels.loading}
+          </p>
+        ) : items.length === 0 ? (
           <p className="px-3 py-8 text-center text-body-sm text-muted-foreground">
             {labels.empty}
           </p>
@@ -158,13 +189,21 @@ export function NotificationBell({
                     !item.read && "bg-muted/50",
                   )}
                 >
-                  {!item.read && (
-                    <span
-                      aria-hidden="true"
-                      className="mt-1.5 size-2 shrink-0 rounded-full bg-primary"
-                    />
-                  )}
-                  <div className={cn("flex min-w-0 flex-1 flex-col gap-0.5", item.read && "pl-4")}>
+                  <span aria-hidden="true" className="flex w-4 shrink-0 justify-center pt-0.5">
+                    {item.icon ? (
+                      <span
+                        className={cn(
+                          "[&_svg]:size-4",
+                          item.read ? "text-muted-foreground" : "text-primary-strong",
+                        )}
+                      >
+                        {item.icon}
+                      </span>
+                    ) : (
+                      !item.read && <span className="mt-1 size-2 rounded-full bg-primary" />
+                    )}
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     {item.href ? (
                       <Link
                         href={item.href}

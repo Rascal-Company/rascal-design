@@ -108,6 +108,7 @@ interface AccountBrand {
     name: string;
     /** Pieni merkki, esim. "Päätili" tai "Lisäbrändi". */
     tag?: string;
+    logoUrl?: string | null;
 }
 interface AccountMenuLabels {
     manageAccount: string;
@@ -123,6 +124,8 @@ interface AccountMenuProps {
     user: AccountUser;
     company?: AccountCompany | null;
     manageAccountHref?: string;
+    /** "_blank" (oletus) avaa uuteen välilehteen, "_self" samaan. */
+    manageAccountTarget?: "_blank" | "_self";
     products?: readonly AccountProduct[];
     currentProduct?: string;
     /** Brändin vaihto näkyy, kun brändejä on vähintään kaksi tai onAddBrand on annettu. */
@@ -145,7 +148,7 @@ declare function AccountAvatar({ user, company, size, className, }: {
     size?: "sm" | "md";
     className?: string;
 }): React$1.JSX.Element;
-declare function AccountMenu({ children, user, company, manageAccountHref, products, currentProduct, brands, currentBrandId, switchingBrandId, brandError, onSwitchBrand, onAddBrand, onSignOut, signOutAction, align, side, labels: labelsProp, }: AccountMenuProps): React$1.JSX.Element;
+declare function AccountMenu({ children, user, company, manageAccountHref, manageAccountTarget, products, currentProduct, brands, currentBrandId, switchingBrandId, brandError, onSwitchBrand, onAddBrand, onSignOut, signOutAction, align, side, labels: labelsProp, }: AccountMenuProps): React$1.JSX.Element;
 
 /**
  * ActionCard (tyylikirjasto, RAS-1623): "Mitä minun pitää tehdä?". Yksi asia,
@@ -426,10 +429,11 @@ declare function Chip({ tone, size, icon, className, children, ...props }: ChipP
  * Tekstit ovat suomeksi; `labels` vaihtaa ne (i18n sovelluksesta).
  */
 interface PaginationLabels {
-    previous: string;
-    next: string;
+    /** Näkyvä teksti; ruudunlukijan nimi tulee tästä, jos se on merkkijono. */
+    previous: React$1.ReactNode;
+    next: React$1.ReactNode;
     /** "21–40 / 134" */
-    range: (from: number, to: number, total: number) => string;
+    range: (from: number, to: number, total: number) => React$1.ReactNode;
     page: (page: number) => string;
     nav: string;
     /** Rivimäärävalitsimen nimi, esim. "Rivejä sivulla". */
@@ -630,6 +634,8 @@ interface NotificationItem {
     createdAt: Date | string;
     read?: boolean;
     href?: string;
+    /** Tyypin ikoni rivin alussa (lucide). */
+    icon?: React$1.ReactNode;
 }
 interface NotificationBellLabels {
     title: string;
@@ -637,6 +643,7 @@ interface NotificationBellLabels {
     empty: string;
     markAllRead: string;
     dismiss: string;
+    loading: string;
 }
 declare const DEFAULT_NOTIFICATION_LABELS: NotificationBellLabels;
 interface NotificationBellProps {
@@ -651,11 +658,17 @@ interface NotificationBellProps {
     side?: "top" | "right" | "bottom" | "left";
     align?: "start" | "center" | "end";
     labels?: Partial<NotificationBellLabels>;
+    /** Oletus: suhteellinen aika ("5 min sitten"), yli viikon vanhat päivämääränä. */
     formatDate?: (date: Date) => string;
+    loading?: boolean;
+    /** Virheteksti listan paikalle, esim. "Ilmoitusten haku epäonnistui." */
+    error?: React$1.ReactNode;
     className?: string;
 }
+/** "juuri nyt", "5 min sitten", "3 t sitten", "2 pv sitten", sitten päivämäärä. */
+declare function formatRelativeTime(date: Date, now?: Date): string;
 declare function formatNotificationDate(date: Date): string;
-declare function NotificationBell({ items, unreadCount, onOpenItem, onDismiss, onMarkAllRead, open: openProp, onOpenChange, tone, side, align, labels: labelsProp, formatDate, className, }: NotificationBellProps): React$1.JSX.Element;
+declare function NotificationBell({ items, unreadCount, onOpenItem, onDismiss, onMarkAllRead, open: openProp, onOpenChange, tone, side, align, labels: labelsProp, formatDate, loading, error, className, }: NotificationBellProps): React$1.JSX.Element;
 
 /**
  * PageHeader (Suunta D): sivun ylin rivi. Pieni label kertoo, missä ollaan
@@ -886,8 +899,13 @@ interface SidebarProviderProps {
     storageKey?: string;
     /** false: palkki on piilossa (esim. asetussivu), leveys 0. */
     visible?: boolean;
+    /**
+     * Kirjoittaako palkki globaalin `--sidebar-width`-muuttujan. false
+     * esimerkkipalkeille (katalogi), jotka eivät ole sovelluksen oma palkki.
+     */
+    cssVar?: boolean;
 }
-declare function SidebarProvider({ children, expand, defaultCollapsed, storageKey, visible, }: SidebarProviderProps): React$1.JSX.Element;
+declare function SidebarProvider({ children, expand, defaultCollapsed, storageKey, visible, cssVar, }: SidebarProviderProps): React$1.JSX.Element;
 interface SidebarProps extends React$1.ComponentProps<"aside"> {
     "aria-label": string;
 }
@@ -1015,11 +1033,14 @@ declare const TableHead: React$1.ForwardRefExoticComponent<Omit<React$1.Detailed
 declare const TableCell: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.TdHTMLAttributes<HTMLTableDataCellElement>, HTMLTableDataCellElement>, "ref"> & React$1.RefAttributes<HTMLTableCellElement>>;
 declare const TableCaption: React$1.ForwardRefExoticComponent<Omit<React$1.DetailedHTMLProps<React$1.HTMLAttributes<HTMLElement>, HTMLElement>, "ref"> & React$1.RefAttributes<HTMLTableCaptionElement>>;
 
+type TabCountTone = "muted" | "primary";
 declare function Tabs({ className, ...props }: React$1.ComponentProps<typeof Tabs$1.Root>): React$1.JSX.Element;
 declare const TabsList: React$1.ForwardRefExoticComponent<Omit<Tabs$1.TabsListProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 interface TabsTriggerProps extends React$1.ComponentProps<typeof Tabs$1.Trigger> {
     /** Pieni luku otsikon perässä, esim. odottavien määrä. */
     count?: number;
+    /** "primary" kun luku vaatii toimia (odottaa hyväksyntää). */
+    countTone?: TabCountTone;
 }
 declare const TabsTrigger: React$1.ForwardRefExoticComponent<Omit<TabsTriggerProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 declare const TabsContent: React$1.ForwardRefExoticComponent<Omit<Tabs$1.TabsContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
@@ -1028,6 +1049,7 @@ interface NavTabItem {
     label: React$1.ReactNode;
     icon?: React$1.ReactNode;
     count?: number;
+    countTone?: TabCountTone;
     /** Aktiivisuus tulee sovelluksen reitittimeltä. */
     active?: boolean;
 }
@@ -1045,4 +1067,4 @@ declare function Tooltip({ ...props }: React$1.ComponentProps<typeof Tooltip$1.R
 declare const TooltipTrigger: React$1.ForwardRefExoticComponent<Omit<Tooltip$1.TooltipTriggerProps & React$1.RefAttributes<HTMLButtonElement>, "ref"> & React$1.RefAttributes<HTMLButtonElement>>;
 declare const TooltipContent: React$1.ForwardRefExoticComponent<Omit<Tooltip$1.TooltipContentProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 
-export { ACCOUNT_MANAGE_URL, AccountAvatar, type AccountBrand, type AccountCompany, AccountMenu, type AccountMenuLabels, type AccountMenuProps, type AccountProduct, type AccountUser, ActionCard, type ActionCardProps, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, Badge, type BadgeProps, BarChart, type BarChartProps, type BarDatum, BigNumber, type BigNumberProps, Button, type ButtonProps, type ButtonSize, type ButtonTextSize, type ButtonVariant, Card, type CardProps, type ChartSeries, type ChartTone, Checkbox, Chip, type ChipProps, type ChipTone, DEFAULT_ACCOUNT_MENU_LABELS, DEFAULT_NOTIFICATION_LABELS, DEFAULT_PAGINATION_LABELS, DataTable, type DataTableProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, type EmptyStateProps, Input, type InputProps, Label, type LegacyButtonVariant, LineChart, type LineChartProps, ListRow, type ListRowProps, type NavTabItem, NavTabs, type NavTabsProps, Notice, type NoticeProps, type NoticeTone, NotificationBell, type NotificationBellLabels, type NotificationBellProps, type NotificationItem, type Oklch, PaceChart, type PaceChartProps, type PaceMarker, PageHeader, type PageHeaderProps, Pagination, type PaginationLabels, type PaginationProps, Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, type RascalLinkComponent, type RascalLinkProps, RascalLinkProvider, SIDEBAR_WIDTH_COLLAPSED, SIDEBAR_WIDTH_EXPANDED, SearchInput, type SearchInputProps, SearchPill, type SearchPillProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, SelectableTile, type SelectableTileProps, Separator, Sheet, SheetBody, SheetClose, SheetContent, type SheetContentProps, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetTitle, SheetTrigger, Sidebar, SidebarBrand, SidebarCollapseButton, SidebarContent, SidebarFooter, SidebarHeader, SidebarItem, type SidebarItemProps, type SidebarProps, SidebarProvider, type SidebarProviderProps, SidebarSection, type SidebarSectionProps, Skeleton, StatTile, type StatTileProps, StatusLine, type StatusLineItem, type StatusLineProps, Switch, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, type TabsTriggerProps, type TextButtonProps, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type TrendDirection, TrendLabel, type TrendLabelProps, type TrendTone, badgeVariants, barRatio, bestActiveHref, buttonVariants, chipVariants, cn, contrastRatio, cumulative, formatNotificationDate, hexToLinearSrgb, isActivePath, isInteractiveTarget, linePath, noticeActionClass, noticeDestructiveActionClass, noticePrimaryActionClass, noticeVariants, oklchToLinearSrgb, pageWindow, parseOklch, relativeLuminance, seriesMax, tileClass, toneColor, useRascalLink, useSidebar };
+export { ACCOUNT_MANAGE_URL, AccountAvatar, type AccountBrand, type AccountCompany, AccountMenu, type AccountMenuLabels, type AccountMenuProps, type AccountProduct, type AccountUser, ActionCard, type ActionCardProps, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, Badge, type BadgeProps, BarChart, type BarChartProps, type BarDatum, BigNumber, type BigNumberProps, Button, type ButtonProps, type ButtonSize, type ButtonTextSize, type ButtonVariant, Card, type CardProps, type ChartSeries, type ChartTone, Checkbox, Chip, type ChipProps, type ChipTone, DEFAULT_ACCOUNT_MENU_LABELS, DEFAULT_NOTIFICATION_LABELS, DEFAULT_PAGINATION_LABELS, DataTable, type DataTableProps, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, EmptyState, type EmptyStateProps, Input, type InputProps, Label, type LegacyButtonVariant, LineChart, type LineChartProps, ListRow, type ListRowProps, type NavTabItem, NavTabs, type NavTabsProps, Notice, type NoticeProps, type NoticeTone, NotificationBell, type NotificationBellLabels, type NotificationBellProps, type NotificationItem, type Oklch, PaceChart, type PaceChartProps, type PaceMarker, PageHeader, type PageHeaderProps, Pagination, type PaginationLabels, type PaginationProps, Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, type RascalLinkComponent, type RascalLinkProps, RascalLinkProvider, SIDEBAR_WIDTH_COLLAPSED, SIDEBAR_WIDTH_EXPANDED, SearchInput, type SearchInputProps, SearchPill, type SearchPillProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, SelectableTile, type SelectableTileProps, Separator, Sheet, SheetBody, SheetClose, SheetContent, type SheetContentProps, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetTitle, SheetTrigger, Sidebar, SidebarBrand, SidebarCollapseButton, SidebarContent, SidebarFooter, SidebarHeader, SidebarItem, type SidebarItemProps, type SidebarProps, SidebarProvider, type SidebarProviderProps, SidebarSection, type SidebarSectionProps, Skeleton, StatTile, type StatTileProps, StatusLine, type StatusLineItem, type StatusLineProps, Switch, type TabCountTone, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, type TabsTriggerProps, type TextButtonProps, Textarea, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type TrendDirection, TrendLabel, type TrendLabelProps, type TrendTone, badgeVariants, barRatio, bestActiveHref, buttonVariants, chipVariants, cn, contrastRatio, cumulative, formatNotificationDate, formatRelativeTime, hexToLinearSrgb, isActivePath, isInteractiveTarget, linePath, noticeActionClass, noticeDestructiveActionClass, noticePrimaryActionClass, noticeVariants, oklchToLinearSrgb, pageWindow, parseOklch, relativeLuminance, seriesMax, tileClass, toneColor, useRascalLink, useSidebar };

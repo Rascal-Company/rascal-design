@@ -117,6 +117,11 @@ export interface SidebarProviderProps {
   storageKey?: string;
   /** false: palkki on piilossa (esim. asetussivu), leveys 0. */
   visible?: boolean;
+  /**
+   * Kirjoittaako palkki globaalin `--sidebar-width`-muuttujan. false
+   * esimerkkipalkeille (katalogi), jotka eivät ole sovelluksen oma palkki.
+   */
+  cssVar?: boolean;
 }
 
 function readStored(key: string | undefined, fallback: boolean): boolean {
@@ -135,6 +140,7 @@ export function SidebarProvider({
   defaultCollapsed = expand === "hover",
   storageKey,
   visible = true,
+  cssVar = true,
 }: SidebarProviderProps) {
   // Ensimmäinen renderöinti käyttää aina oletusta, jotta palvelimen ja
   // selaimen HTML täsmäävät (Next.js-hydraatio). Tallennettu valinta
@@ -169,13 +175,14 @@ export function SidebarProvider({
   // Sisältö väistää palkkia --sidebar-widthin verran. Hover-tilassa palkki
   // leviää sisällön päälle, joten varattu leveys pysyy kapeana.
   React.useEffect(() => {
+    if (!cssVar) return;
     const reserved = !visible
       ? 0
       : expand === "hover" || collapsed
         ? SIDEBAR_WIDTH_COLLAPSED
         : SIDEBAR_WIDTH_EXPANDED;
     document.documentElement.style.setProperty("--sidebar-width", `${reserved}px`);
-  }, [collapsed, expand, visible]);
+  }, [collapsed, expand, visible, cssVar]);
 
   const value = React.useMemo<SidebarContextValue>(
     () => ({

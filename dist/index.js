@@ -389,6 +389,7 @@ function AccountMenu({
   user,
   company,
   manageAccountHref = ACCOUNT_MANAGE_URL,
+  manageAccountTarget = "_blank",
   products = [],
   currentProduct,
   brands = [],
@@ -428,10 +429,17 @@ function AccountMenu({
           user.email && /* @__PURE__ */ jsx3("span", { className: "truncate text-caption text-muted-foreground", children: user.email })
         ] })
       ] }),
-      /* @__PURE__ */ jsx3(DropdownMenuItem, { asChild: true, children: /* @__PURE__ */ jsxs2("a", { href: manageAccountHref, target: "_blank", rel: "noopener noreferrer", children: [
-        /* @__PURE__ */ jsx3(ExternalLink, { "aria-hidden": "true" }),
-        labels.manageAccount
-      ] }) }),
+      /* @__PURE__ */ jsx3(DropdownMenuItem, { asChild: true, children: /* @__PURE__ */ jsxs2(
+        "a",
+        {
+          href: manageAccountHref,
+          ...manageAccountTarget === "_blank" ? { target: "_blank", rel: "noopener noreferrer" } : {},
+          children: [
+            /* @__PURE__ */ jsx3(ExternalLink, { "aria-hidden": "true" }),
+            labels.manageAccount
+          ]
+        }
+      ) }),
       showBrands && /* @__PURE__ */ jsxs2(Fragment, { children: [
         /* @__PURE__ */ jsx3(DropdownMenuSeparator, {}),
         /* @__PURE__ */ jsxs2(DropdownMenuGroup, { children: [
@@ -450,6 +458,14 @@ function AccountMenu({
                   onSwitchBrand?.(b.id);
                 },
                 children: [
+                  b.logoUrl ? /* @__PURE__ */ jsx3("img", { src: b.logoUrl, alt: "", className: "size-5 shrink-0 rounded-sm object-contain" }) : /* @__PURE__ */ jsx3(
+                    "span",
+                    {
+                      "aria-hidden": "true",
+                      className: "inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-muted text-caption font-semibold",
+                      children: initial(b.name)
+                    }
+                  ),
                   /* @__PURE__ */ jsx3("span", { className: "min-w-0 flex-1 truncate", children: b.name }),
                   b.tag && /* @__PURE__ */ jsx3("span", { className: "rounded-full bg-muted px-1.5 text-caption text-muted-foreground", children: b.tag }),
                   switching ? /* @__PURE__ */ jsx3(LoaderCircle, { "aria-hidden": "true", className: "animate-spin" }) : current ? /* @__PURE__ */ jsx3(Check, { "aria-hidden": "true" }) : null
@@ -1486,7 +1502,7 @@ function Pagination({
               size: "sm",
               onClick: () => onPageChange(current - 1),
               disabled: current <= 1,
-              "aria-label": labels.previous,
+              "aria-label": typeof labels.previous === "string" ? labels.previous : void 0,
               children: [
                 /* @__PURE__ */ jsx12(ChevronLeft, { "aria-hidden": "true" }),
                 /* @__PURE__ */ jsx12("span", { className: "hidden sm:inline", children: labels.previous })
@@ -1523,7 +1539,7 @@ function Pagination({
               size: "sm",
               onClick: () => onPageChange(current + 1),
               disabled: current >= pageCount,
-              "aria-label": labels.next,
+              "aria-label": typeof labels.next === "string" ? labels.next : void 0,
               children: [
                 /* @__PURE__ */ jsx12("span", { className: "hidden sm:inline", children: labels.next }),
                 /* @__PURE__ */ jsx12(ChevronRight, { "aria-hidden": "true" })
@@ -2223,8 +2239,20 @@ var DEFAULT_NOTIFICATION_LABELS = {
   bell: (n) => n > 0 ? `Ilmoitukset, ${n} lukematonta` : "Ilmoitukset",
   empty: "Ei uusia ilmoituksia.",
   markAllRead: "Merkitse kaikki luetuiksi",
-  dismiss: "Poista ilmoitus"
+  dismiss: "Poista ilmoitus",
+  loading: "Ladataan\u2026"
 };
+function formatRelativeTime(date, now = /* @__PURE__ */ new Date()) {
+  const sec = Math.round((now.getTime() - date.getTime()) / 1e3);
+  if (sec < 60) return "juuri nyt";
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} min sitten`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} t sitten`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d} pv sitten`;
+  return formatNotificationDate(date);
+}
 function formatNotificationDate(date) {
   return date.toLocaleString("fi-FI", {
     day: "numeric",
@@ -2245,7 +2273,9 @@ function NotificationBell({
   side = "bottom",
   align = "end",
   labels: labelsProp,
-  formatDate = formatNotificationDate,
+  formatDate = (d) => formatRelativeTime(d),
+  loading = false,
+  error,
   className
 }) {
   const labels = { ...DEFAULT_NOTIFICATION_LABELS, ...labelsProp };
@@ -2297,7 +2327,7 @@ function NotificationBell({
           }
         )
       ] }),
-      items.length === 0 ? /* @__PURE__ */ jsx22("p", { className: "px-3 py-8 text-center text-body-sm text-muted-foreground", children: labels.empty }) : /* @__PURE__ */ jsx22("ul", { className: "max-h-80 overflow-y-auto py-1", children: items.map((item) => {
+      error ? /* @__PURE__ */ jsx22("p", { role: "alert", className: "px-3 py-8 text-center text-body-sm text-destructive-strong", children: error }) : loading && items.length === 0 ? /* @__PURE__ */ jsx22("p", { "aria-busy": "true", className: "px-3 py-8 text-center text-body-sm text-muted-foreground", children: labels.loading }) : items.length === 0 ? /* @__PURE__ */ jsx22("p", { className: "px-3 py-8 text-center text-body-sm text-muted-foreground", children: labels.empty }) : /* @__PURE__ */ jsx22("ul", { className: "max-h-80 overflow-y-auto py-1", children: items.map((item) => {
         const date = item.createdAt instanceof Date ? item.createdAt : new Date(item.createdAt);
         const select = () => {
           onOpenItem?.(item);
@@ -2313,14 +2343,17 @@ function NotificationBell({
               !item.read && "bg-muted/50"
             ),
             children: [
-              !item.read && /* @__PURE__ */ jsx22(
+              /* @__PURE__ */ jsx22("span", { "aria-hidden": "true", className: "flex w-4 shrink-0 justify-center pt-0.5", children: item.icon ? /* @__PURE__ */ jsx22(
                 "span",
                 {
-                  "aria-hidden": "true",
-                  className: "mt-1.5 size-2 shrink-0 rounded-full bg-primary"
+                  className: cn(
+                    "[&_svg]:size-4",
+                    item.read ? "text-muted-foreground" : "text-primary-strong"
+                  ),
+                  children: item.icon
                 }
-              ),
-              /* @__PURE__ */ jsxs15("div", { className: cn("flex min-w-0 flex-1 flex-col gap-0.5", item.read && "pl-4"), children: [
+              ) : !item.read && /* @__PURE__ */ jsx22("span", { className: "mt-1 size-2 rounded-full bg-primary" }) }),
+              /* @__PURE__ */ jsxs15("div", { className: "flex min-w-0 flex-1 flex-col gap-0.5", children: [
                 item.href ? /* @__PURE__ */ jsx22(
                   Link,
                   {
@@ -2934,7 +2967,8 @@ function SidebarProvider({
   expand = "toggle",
   defaultCollapsed = expand === "hover",
   storageKey,
-  visible = true
+  visible = true,
+  cssVar = true
 }) {
   const [pinnedCollapsed, setPinned] = React18.useState(
     expand === "hover" ? true : defaultCollapsed
@@ -2959,9 +2993,10 @@ function SidebarProvider({
     [storageKey]
   );
   React18.useEffect(() => {
+    if (!cssVar) return;
     const reserved = !visible ? 0 : expand === "hover" || collapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED;
     document.documentElement.style.setProperty("--sidebar-width", `${reserved}px`);
-  }, [collapsed, expand, visible]);
+  }, [collapsed, expand, visible, cssVar]);
   const value = React18.useMemo(
     () => ({
       collapsed,
@@ -3386,12 +3421,16 @@ var triggerClass = cn(
   "disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0"
 );
 var activeClass = "bg-card text-foreground shadow-xs";
-function TabCount({ count }) {
+function TabCount({ count, tone = "muted" }) {
   return /* @__PURE__ */ jsx35(
     "span",
     {
       "data-slot": "tab-count",
-      className: "numeric rounded-full bg-background px-1.5 text-caption text-muted-foreground",
+      "data-tone": tone,
+      className: cn(
+        "numeric rounded-full px-1.5 text-caption",
+        tone === "primary" ? "bg-primary font-semibold text-primary-foreground" : "bg-background text-muted-foreground"
+      ),
       children: count
     }
   );
@@ -3420,7 +3459,7 @@ var TabsList = React21.forwardRef(function TabsList2({ className, ...props }, re
     }
   );
 });
-var TabsTrigger = React21.forwardRef(function TabsTrigger2({ className, count, children, ...props }, ref) {
+var TabsTrigger = React21.forwardRef(function TabsTrigger2({ className, count, countTone, children, ...props }, ref) {
   return /* @__PURE__ */ jsxs25(
     TabsPrimitive.Trigger,
     {
@@ -3434,7 +3473,7 @@ var TabsTrigger = React21.forwardRef(function TabsTrigger2({ className, count, c
       ...props,
       children: [
         children,
-        count !== void 0 && /* @__PURE__ */ jsx35(TabCount, { count })
+        count !== void 0 && /* @__PURE__ */ jsx35(TabCount, { count, tone: countTone })
       ]
     }
   );
@@ -3465,7 +3504,7 @@ function NavTabs({ items, className, ...props }) {
       children: [
         item.icon,
         item.label,
-        item.count !== void 0 && /* @__PURE__ */ jsx35(TabCount, { count: item.count })
+        item.count !== void 0 && /* @__PURE__ */ jsx35(TabCount, { count: item.count, tone: item.countTone })
       ]
     },
     item.href
@@ -3628,6 +3667,7 @@ export {
   contrastRatio,
   cumulative,
   formatNotificationDate,
+  formatRelativeTime,
   hexToLinearSrgb,
   isActivePath,
   isInteractiveTarget,

@@ -33,11 +33,19 @@ const triggerClass = cn(
 
 const activeClass = "bg-card text-foreground shadow-xs";
 
-function TabCount({ count }: { count: number }) {
+export type TabCountTone = "muted" | "primary";
+
+function TabCount({ count, tone = "muted" }: { count: number; tone?: TabCountTone }) {
   return (
     <span
       data-slot="tab-count"
-      className="numeric rounded-full bg-background px-1.5 text-caption text-muted-foreground"
+      data-tone={tone}
+      className={cn(
+        "numeric rounded-full px-1.5 text-caption",
+        tone === "primary"
+          ? "bg-primary font-semibold text-primary-foreground"
+          : "bg-background text-muted-foreground",
+      )}
     >
       {count}
     </span>
@@ -75,12 +83,14 @@ export interface TabsTriggerProps
   extends React.ComponentProps<typeof TabsPrimitive.Trigger> {
   /** Pieni luku otsikon perässä, esim. odottavien määrä. */
   count?: number;
+  /** "primary" kun luku vaatii toimia (odottaa hyväksyntää). */
+  countTone?: TabCountTone;
 }
 
 const TabsTrigger = React.forwardRef<
   React.ComponentRef<typeof TabsPrimitive.Trigger>,
   TabsTriggerProps
->(function TabsTrigger({ className, count, children, ...props }, ref) {
+>(function TabsTrigger({ className, count, countTone, children, ...props }, ref) {
   return (
     <TabsPrimitive.Trigger
       ref={ref}
@@ -93,7 +103,7 @@ const TabsTrigger = React.forwardRef<
       {...props}
     >
       {children}
-      {count !== undefined && <TabCount count={count} />}
+      {count !== undefined && <TabCount count={count} tone={countTone} />}
     </TabsPrimitive.Trigger>
   );
 });
@@ -117,6 +127,7 @@ export interface NavTabItem {
   label: React.ReactNode;
   icon?: React.ReactNode;
   count?: number;
+  countTone?: TabCountTone;
   /** Aktiivisuus tulee sovelluksen reitittimeltä. */
   active?: boolean;
 }
@@ -144,7 +155,7 @@ function NavTabs({ items, className, ...props }: NavTabsProps) {
         >
           {item.icon}
           {item.label}
-          {item.count !== undefined && <TabCount count={item.count} />}
+          {item.count !== undefined && <TabCount count={item.count} tone={item.countTone} />}
         </Link>
       ))}
     </nav>
