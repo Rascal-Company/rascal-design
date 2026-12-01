@@ -18,6 +18,7 @@ function Markdown({
   className,
   components
 }) {
+  if (children == null || children === "") return null;
   const linkColor = linkTone === "primary" ? "text-primary" : linkTone === "inherit" ? "text-inherit" : "text-primary-strong";
   const sm = size === "sm";
   const h = (level) => shiftHeadings ? Math.min(level + 1, 6) : level;
@@ -92,8 +93,10 @@ function Markdown({
     {
       "data-slot": "markdown",
       className: cn(
-        "flex flex-col text-foreground [&>*]:m-0",
-        sm ? "gap-2 text-body-sm" : "gap-4 text-body leading-relaxed",
+        // Lohkoelementti (ei flex), jotta kutsujan line-clamp-N toimii ja
+        // näyttää kolme pistettä. Väli tulee sisarusten marginaalista.
+        "text-foreground [&>*]:m-0",
+        sm ? "text-body-sm [&>*+*]:mt-2" : "text-body leading-relaxed [&>*+*]:mt-4",
         className
       ),
       children: /* @__PURE__ */ jsx(ReactMarkdown, { remarkPlugins: [remarkGfm], components: { ...base, ...components }, children })

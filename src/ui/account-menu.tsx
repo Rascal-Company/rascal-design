@@ -50,6 +50,7 @@ export interface AccountBrand {
   name: string;
   /** Pieni merkki, esim. "Päätili" tai "Lisäbrändi". */
   tag?: string;
+  logoUrl?: string | null;
 }
 
 export interface AccountMenuLabels {
@@ -74,6 +75,8 @@ export interface AccountMenuProps {
   user: AccountUser;
   company?: AccountCompany | null;
   manageAccountHref?: string;
+  /** "_blank" (oletus) avaa uuteen välilehteen, "_self" samaan. */
+  manageAccountTarget?: "_blank" | "_self";
 
   products?: readonly AccountProduct[];
   currentProduct?: string;
@@ -142,6 +145,7 @@ export function AccountMenu({
   user,
   company,
   manageAccountHref = ACCOUNT_MANAGE_URL,
+  manageAccountTarget = "_blank",
   products = [],
   currentProduct,
   brands = [],
@@ -200,7 +204,12 @@ export function AccountMenu({
           </div>
         </div>
         <DropdownMenuItem asChild>
-          <a href={manageAccountHref} target="_blank" rel="noopener noreferrer">
+          <a
+            href={manageAccountHref}
+            {...(manageAccountTarget === "_blank"
+              ? { target: "_blank", rel: "noopener noreferrer" }
+              : {})}
+          >
             <ExternalLink aria-hidden="true" />
             {labels.manageAccount}
           </a>
@@ -227,6 +236,16 @@ export function AccountMenu({
                       onSwitchBrand?.(b.id);
                     }}
                   >
+                    {b.logoUrl ? (
+                      <img src={b.logoUrl} alt="" className="size-5 shrink-0 rounded-sm object-contain" />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-muted text-caption font-semibold"
+                      >
+                        {initial(b.name)}
+                      </span>
+                    )}
                     <span className="min-w-0 flex-1 truncate">{b.name}</span>
                     {b.tag && (
                       <span className="rounded-full bg-muted px-1.5 text-caption text-muted-foreground">

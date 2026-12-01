@@ -18,7 +18,7 @@ import {
   useSidebar,
 } from "../src/ui/sidebar";
 import { AccountMenu } from "../src/ui/account-menu";
-import { NotificationBell } from "../src/ui/notification-bell";
+import { formatRelativeTime, NotificationBell } from "../src/ui/notification-bell";
 import { Markdown } from "../src/ui/markdown";
 import {
   CommandPalette,
@@ -527,5 +527,93 @@ describe("v0.4.1-korjaukset", () => {
     expect(screen.queryByRole("columnheader", { name: /Arvo/ })).toBeNull();
     expect(container.querySelector("table")).toHaveClass("[&_td]:whitespace-nowrap");
     expect(container.querySelector("thead")).toHaveClass("sticky");
+  });
+});
+
+describe("v0.4.2-lisäykset", () => {
+  test("formatRelativeTime", () => {
+    const now = new Date("2026-12-01T12:00:00Z");
+    const ago = (ms: number) => new Date(now.getTime() - ms);
+    expect(formatRelativeTime(ago(30_000), now)).toBe("juuri nyt");
+    expect(formatRelativeTime(ago(5 * 60_000), now)).toBe("5 min sitten");
+    expect(formatRelativeTime(ago(3 * 3_600_000), now)).toBe("3 t sitten");
+    expect(formatRelativeTime(ago(2 * 86_400_000), now)).toBe("2 pv sitten");
+    expect(formatRelativeTime(ago(10 * 86_400_000), now)).not.toContain("sitten");
+  });
+
+  test("NotificationBell: ikoni, lataus ja virhe", () => {
+    const { rerender } = render(
+      <NotificationBell
+        open
+        unreadCount={1}
+        items={[{ id: "1", title: "Uusi", createdAt: new Date(), icon: <svg data-testid="ikoni" /> }]}
+      />,
+    );
+    expect(screen.getByTestId("ikoni")).toBeInTheDocument();
+    expect(screen.getByText("juuri nyt")).toBeInTheDocument();
+    rerender(<NotificationBell open unreadCount={0} items={[]} loading />);
+    expect(screen.getByText("Ladataan…")).toBeInTheDocument();
+    rerender(<NotificationBell open unreadCount={0} items={[]} error="Haku epäonnistui." />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Haku epäonnistui.");
+  });
+
+  test("AccountMenu: brändin logo ja Hallitse tiliä samaan välilehteen", () => {
+    render(
+      <AccountMenu
+        user={{ name: "Maija" }}
+        brands={[
+          { id: "b1", name: "Acme", logoUrl: "https://x/logo.png" },
+          { id: "b2", name: "Toinen" },
+        ]}
+        currentBrandId="b1"
+        manageAccountTarget="_self"
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "Maija" });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    const menu = screen.getByRole("menu");
+    expect(menu.querySelector('img[src="https://x/logo.png"]')).not.toBeNull();
+    expect(within(menu).getByRole("menuitem", { name: /Hallitse tiliä/ })).not.toHaveAttribute("target");
+  });
+
+  test("korostettu laskuri", () => {
+    render(
+      <Tabs defaultValue="a">
+        <TabsList>
+          <TabsTrigger value="a" count={2} countTone="primary">
+            Odottaa
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+    expect(screen.getByText("2")).toHaveAttribute("data-tone", "primary");
+  });
+
+  test("Markdown null piirtää tyhjän, Pagination hyväksyy elementtitekstit", () => {
+    const { container } = render(<Markdown>{null}</Markdown>);
+    expect(container).toBeEmptyDOMElement();
+    const { container: c2 } = render(<Markdown className="line-clamp-3">{"a\n\nb"}</Markdown>);
+    expect(c2.firstElementChild).not.toHaveClass("flex");
+    render(
+      <Pagination
+        page={1}
+        pageSize={10}
+        total={30}
+        onPageChange={() => {}}
+        labels={{ range: (f, t, n) => <strong>{`${f}-${t} (${n})`}</strong> }}
+      />,
+    );
+    expect(screen.getByText("1-10 (30)").tagName).toBe("STRONG");
+  });
+
+  test("cssVar={false} ei kirjoita --sidebar-widthiä", () => {
+    document.documentElement.style.setProperty("--sidebar-width", "123px");
+    render(
+      <SidebarProvider cssVar={false} defaultCollapsed={false}>
+        <span />
+      </SidebarProvider>,
+    );
+    expect(document.documentElement.style.getPropertyValue("--sidebar-width")).toBe("123px");
   });
 });

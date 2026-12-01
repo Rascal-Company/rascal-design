@@ -13,7 +13,8 @@ import { Components } from 'react-markdown';
  *   on jo oma h1.
  */
 interface MarkdownProps {
-    children: string;
+    /** null ja undefined piirtävät tyhjän. */
+    children: string | null | undefined;
     size?: "sm" | "md";
     nofollow?: boolean;
     shiftHeadings?: boolean;
@@ -22,6 +23,6 @@ interface MarkdownProps {
     /** Lisää tai korvaa elementtien renderöijiä. */
     components?: Components;
 }
-declare function Markdown({ children, size, nofollow, shiftHeadings, linkTone, className, components, }: MarkdownProps): React.JSX.Element;
+declare function Markdown({ children, size, nofollow, shiftHeadings, linkTone, className, components, }: MarkdownProps): React.JSX.Element | null;
 
 export { Markdown, type MarkdownProps };

@@ -16,7 +16,8 @@ import { cn } from "../lib/utils";
  *   on jo oma h1.
  */
 export interface MarkdownProps {
-  children: string;
+  /** null ja undefined piirtävät tyhjän. */
+  children: string | null | undefined;
   size?: "sm" | "md";
   nofollow?: boolean;
   shiftHeadings?: boolean;
@@ -39,6 +40,7 @@ export function Markdown({
   className,
   components,
 }: MarkdownProps) {
+  if (children == null || children === "") return null;
   const linkColor =
     linkTone === "primary"
       ? "text-primary"
@@ -134,8 +136,12 @@ export function Markdown({
     <div
       data-slot="markdown"
       className={cn(
-        "flex flex-col text-foreground [&>*]:m-0",
-        sm ? "gap-2 text-body-sm" : "gap-4 text-body leading-relaxed",
+        // Lohkoelementti (ei flex), jotta kutsujan line-clamp-N toimii ja
+        // näyttää kolme pistettä. Väli tulee sisarusten marginaalista.
+        "text-foreground [&>*]:m-0",
+        sm
+          ? "text-body-sm [&>*+*]:mt-2"
+          : "text-body leading-relaxed [&>*+*]:mt-4",
         className,
       )}
     >
