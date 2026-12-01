@@ -78,4 +78,42 @@ describe("Button", () => {
     expect(link).toHaveAttribute("data-variant", "secondary");
   });
 
+  test.each([
+    ["disabled", { disabled: true }],
+    ["loading", { loading: true }],
+  ] as const)(
+    "asChild + %s: linkki ei aktivoidu eikä lapsen onClick aja",
+    (_name, flags) => {
+      const onClick = vi.fn();
+      render(
+        <Button asChild {...flags}>
+          <a href="/strategia" onClick={onClick}>
+            Avaa strategia
+          </a>
+        </Button>,
+      );
+      const link = screen.getByRole("link", { name: "Avaa strategia" });
+      expect(link).toHaveAttribute("aria-disabled", "true");
+      // Enter linkin päällä laukaisee selaimessa click-tapahtuman, joten
+      // sama tarkistus kattaa hiiren ja näppäimistön.
+      const notCancelled = fireEvent.click(link);
+      expect(notCancelled).toBe(false);
+      expect(onClick).not.toHaveBeenCalled();
+    },
+  );
+
+  test("asChild ilman disabledia toimii tavallisesti", () => {
+    const onClick = vi.fn();
+    render(
+      <Button asChild>
+        <a href="/strategia" onClick={onClick}>
+          Avaa strategia
+        </a>
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Avaa strategia" });
+    expect(link).not.toHaveAttribute("aria-disabled");
+    fireEvent.click(link);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });

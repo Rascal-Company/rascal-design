@@ -145,6 +145,11 @@ function resolveSize(size: ButtonSize | undefined): TextSize | IconSize {
   return size as TextSize | IconSize;
 }
 
+function stopActivation(event: React.MouseEvent) {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 // React 18: ref välitetään forwardRefillä (react-hook-form register(), Radix asChild).
 const Button = React.forwardRef<
   HTMLButtonElement,
@@ -164,6 +169,11 @@ const Button = React.forwardRef<
   const resolvedSize = resolveSize(size);
   const iconOnly = resolvedSize.startsWith("icon");
   const Comp = asChild ? Slot.Root : "button";
+  // asChild-lapsi (esim. linkki) ei tunne disabled-attribuuttia, eikä
+  // aria-disabled estä aktivointia. Kaappausvaiheen käsittelijä pysäyttää
+  // napsautuksen ennen lapsen omaa onClickiä ja estää navigoinnin. Enter
+  // laukaisee saman click-tapahtuman, joten näppäimistö estyy samalla.
+  const blockActivation = asChild && (disabled || loading);
 
   return (
     <Comp
@@ -173,13 +183,14 @@ const Button = React.forwardRef<
       data-size={resolvedSize}
       disabled={asChild ? undefined : disabled || loading}
       aria-busy={loading || undefined}
-      aria-disabled={asChild && (disabled || loading) ? true : undefined}
+      aria-disabled={blockActivation ? true : undefined}
       className={cn(
         buttonVariants({ variant: resolvedVariant, size: resolvedSize }),
         fullWidthMobile && "w-full sm:w-auto",
         className,
       )}
       {...props}
+      onClickCapture={blockActivation ? stopActivation : props.onClickCapture}
     >
       {asChild ? (
         children
