@@ -188,6 +188,7 @@ function ActionCard({
 }
 
 // src/ui/alert-dialog.tsx
+import * as React3 from "react";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 
 // src/ui/button.tsx
@@ -259,6 +260,10 @@ function resolveSize(size) {
   if (size in SIZE_ALIAS) return SIZE_ALIAS[size];
   return size;
 }
+function stopActivation(event) {
+  event.preventDefault();
+  event.stopPropagation();
+}
 var Button = React2.forwardRef(function Button2({
   className,
   variant,
@@ -274,6 +279,7 @@ var Button = React2.forwardRef(function Button2({
   const resolvedSize = resolveSize(size);
   const iconOnly = resolvedSize.startsWith("icon");
   const Comp = asChild ? Slot.Root : "button";
+  const blockActivation = asChild && (disabled || loading);
   return /* @__PURE__ */ jsx3(
     Comp,
     {
@@ -283,13 +289,14 @@ var Button = React2.forwardRef(function Button2({
       "data-size": resolvedSize,
       disabled: asChild ? void 0 : disabled || loading,
       "aria-busy": loading || void 0,
-      "aria-disabled": asChild && (disabled || loading) ? true : void 0,
+      "aria-disabled": blockActivation ? true : void 0,
       className: cn(
         buttonVariants({ variant: resolvedVariant, size: resolvedSize }),
         fullWidthMobile && "w-full sm:w-auto",
         className
       ),
       ...props,
+      onClickCapture: blockActivation ? stopActivation : props.onClickCapture,
       children: asChild ? children : loading && iconOnly ? /* @__PURE__ */ jsx3(Loader2, { className: "animate-spin", "aria-hidden": "true" }) : /* @__PURE__ */ jsxs2(Fragment, { children: [
         loading && /* @__PURE__ */ jsx3(Loader2, { className: "animate-spin", "aria-hidden": "true" }),
         children
@@ -305,23 +312,24 @@ function AlertDialog({
 }) {
   return /* @__PURE__ */ jsx4(AlertDialogPrimitive.Root, { "data-slot": "alert-dialog", ...props });
 }
-function AlertDialogTrigger({
+var AlertDialogTrigger = React3.forwardRef(function AlertDialogTrigger2({
   ...props
-}) {
-  return /* @__PURE__ */ jsx4(AlertDialogPrimitive.Trigger, { "data-slot": "alert-dialog-trigger", ...props });
-}
+}, ref) {
+  return /* @__PURE__ */ jsx4(AlertDialogPrimitive.Trigger, { ref, "data-slot": "alert-dialog-trigger", ...props });
+});
 function AlertDialogPortal({
   ...props
 }) {
   return /* @__PURE__ */ jsx4(AlertDialogPrimitive.Portal, { "data-slot": "alert-dialog-portal", ...props });
 }
-function AlertDialogOverlay({
+var AlertDialogOverlay = React3.forwardRef(function AlertDialogOverlay2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx4(
     AlertDialogPrimitive.Overlay,
     {
+      ref,
       "data-slot": "alert-dialog-overlay",
       className: cn(
         "fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
@@ -330,17 +338,18 @@ function AlertDialogOverlay({
       ...props
     }
   );
-}
-function AlertDialogContent({
+});
+var AlertDialogContent = React3.forwardRef(function AlertDialogContent2({
   className,
   size = "default",
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsxs3(AlertDialogPortal, { children: [
     /* @__PURE__ */ jsx4(AlertDialogOverlay, {}),
     /* @__PURE__ */ jsx4(
       AlertDialogPrimitive.Content,
       {
+        ref,
         "data-slot": "alert-dialog-content",
         "data-size": size,
         className: cn(
@@ -351,14 +360,15 @@ function AlertDialogContent({
       }
     )
   ] });
-}
-function AlertDialogHeader({
+});
+var AlertDialogHeader = React3.forwardRef(function AlertDialogHeader2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx4(
     "div",
     {
+      ref,
       "data-slot": "alert-dialog-header",
       className: cn(
         "grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
@@ -367,14 +377,15 @@ function AlertDialogHeader({
       ...props
     }
   );
-}
-function AlertDialogFooter({
+});
+var AlertDialogFooter = React3.forwardRef(function AlertDialogFooter2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx4(
     "div",
     {
+      ref,
       "data-slot": "alert-dialog-footer",
       className: cn(
         "flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
@@ -383,14 +394,15 @@ function AlertDialogFooter({
       ...props
     }
   );
-}
-function AlertDialogTitle({
+});
+var AlertDialogTitle = React3.forwardRef(function AlertDialogTitle2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx4(
     AlertDialogPrimitive.Title,
     {
+      ref,
       "data-slot": "alert-dialog-title",
       className: cn(
         "text-lg font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
@@ -399,27 +411,29 @@ function AlertDialogTitle({
       ...props
     }
   );
-}
-function AlertDialogDescription({
+});
+var AlertDialogDescription = React3.forwardRef(function AlertDialogDescription2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx4(
     AlertDialogPrimitive.Description,
     {
+      ref,
       "data-slot": "alert-dialog-description",
       className: cn("text-sm text-muted-foreground", className),
       ...props
     }
   );
-}
-function AlertDialogMedia({
+});
+var AlertDialogMedia = React3.forwardRef(function AlertDialogMedia2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx4(
     "div",
     {
+      ref,
       "data-slot": "alert-dialog-media",
       className: cn(
         "mb-2 inline-flex size-16 items-center justify-center rounded-full bg-muted sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-8",
@@ -428,37 +442,39 @@ function AlertDialogMedia({
       ...props
     }
   );
-}
-function AlertDialogAction({
+});
+var AlertDialogAction = React3.forwardRef(function AlertDialogAction2({
   className,
   variant = "default",
   size = "default",
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx4(Button, { variant, size, asChild: true, children: /* @__PURE__ */ jsx4(
     AlertDialogPrimitive.Action,
     {
+      ref,
       "data-slot": "alert-dialog-action",
       className: cn(className),
       ...props
     }
   ) });
-}
-function AlertDialogCancel({
+});
+var AlertDialogCancel = React3.forwardRef(function AlertDialogCancel2({
   className,
   variant = "outline",
   size = "default",
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx4(Button, { variant, size, asChild: true, children: /* @__PURE__ */ jsx4(
     AlertDialogPrimitive.Cancel,
     {
+      ref,
       "data-slot": "alert-dialog-cancel",
       className: cn(className),
       ...props
     }
   ) });
-}
+});
 
 // src/ui/badge.tsx
 import { cva as cva2 } from "class-variance-authority";
@@ -546,7 +562,7 @@ function BigNumber({
 }
 
 // src/ui/card.tsx
-import * as React3 from "react";
+import * as React4 from "react";
 import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
 function Card({
   title,
@@ -559,7 +575,7 @@ function Card({
   ...props
 }) {
   const Heading = `h${headingLevel}`;
-  const headingId = React3.useId();
+  const headingId = React4.useId();
   const hasHeader = title || description || action;
   return /* @__PURE__ */ jsxs5(
     "section",
@@ -862,11 +878,11 @@ function PaceChart({
 }
 
 // src/ui/checkbox.tsx
-import * as React4 from "react";
+import * as React5 from "react";
 import { CheckIcon, MinusIcon } from "lucide-react";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 import { jsx as jsx9 } from "react/jsx-runtime";
-var Checkbox = React4.forwardRef(function Checkbox2({
+var Checkbox = React5.forwardRef(function Checkbox2({
   className,
   ...props
 }, ref) {
@@ -939,6 +955,7 @@ function Chip({
 }
 
 // src/ui/dialog.tsx
+import * as React6 from "react";
 import { XIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { jsx as jsx10, jsxs as jsxs8 } from "react/jsx-runtime";
@@ -947,28 +964,29 @@ function Dialog({
 }) {
   return /* @__PURE__ */ jsx10(DialogPrimitive.Root, { "data-slot": "dialog", ...props });
 }
-function DialogTrigger({
+var DialogTrigger = React6.forwardRef(function DialogTrigger2({
   ...props
-}) {
-  return /* @__PURE__ */ jsx10(DialogPrimitive.Trigger, { "data-slot": "dialog-trigger", ...props });
-}
+}, ref) {
+  return /* @__PURE__ */ jsx10(DialogPrimitive.Trigger, { ref, "data-slot": "dialog-trigger", ...props });
+});
 function DialogPortal({
   ...props
 }) {
   return /* @__PURE__ */ jsx10(DialogPrimitive.Portal, { "data-slot": "dialog-portal", ...props });
 }
-function DialogClose({
+var DialogClose = React6.forwardRef(function DialogClose2({
   ...props
-}) {
-  return /* @__PURE__ */ jsx10(DialogPrimitive.Close, { "data-slot": "dialog-close", ...props });
-}
-function DialogOverlay({
+}, ref) {
+  return /* @__PURE__ */ jsx10(DialogPrimitive.Close, { ref, "data-slot": "dialog-close", ...props });
+});
+var DialogOverlay = React6.forwardRef(function DialogOverlay2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx10(
     DialogPrimitive.Overlay,
     {
+      ref,
       "data-slot": "dialog-overlay",
       className: cn(
         "fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
@@ -977,7 +995,7 @@ function DialogOverlay({
       ...props
     }
   );
-}
+});
 function StandInOverlay({ className }) {
   return /* @__PURE__ */ jsx10(
     "div",
@@ -991,7 +1009,7 @@ function StandInOverlay({ className }) {
     }
   );
 }
-function DialogContent({
+var DialogContent = React6.forwardRef(function DialogContent2({
   className,
   overlayClassName,
   children,
@@ -1002,12 +1020,13 @@ function DialogContent({
   // 95 % box. Such content asks for the fade alone.
   zoom = true,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsxs8(DialogPortal, { "data-slot": "dialog-portal", children: [
     modal ? /* @__PURE__ */ jsx10(DialogOverlay, { className: overlayClassName }) : /* @__PURE__ */ jsx10(StandInOverlay, { className: overlayClassName }),
     /* @__PURE__ */ jsxs8(
       DialogPrimitive.Content,
       {
+        ref,
         "data-slot": "dialog-content",
         className: cn(
           "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-card border bg-background p-6 shadow-sm duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 sm:max-w-lg",
@@ -1032,26 +1051,28 @@ function DialogContent({
       }
     )
   ] });
-}
-function DialogHeader({ className, ...props }) {
+});
+var DialogHeader = React6.forwardRef(function DialogHeader2({ className, ...props }, ref) {
   return /* @__PURE__ */ jsx10(
     "div",
     {
+      ref,
       "data-slot": "dialog-header",
       className: cn("flex flex-col gap-2 text-center sm:text-left", className),
       ...props
     }
   );
-}
-function DialogFooter({
+});
+var DialogFooter = React6.forwardRef(function DialogFooter2({
   className,
   showCloseButton = false,
   children,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsxs8(
     "div",
     {
+      ref,
       "data-slot": "dialog-footer",
       className: cn(
         "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
@@ -1064,35 +1085,38 @@ function DialogFooter({
       ]
     }
   );
-}
-function DialogTitle({
+});
+var DialogTitle = React6.forwardRef(function DialogTitle2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx10(
     DialogPrimitive.Title,
     {
+      ref,
       "data-slot": "dialog-title",
       className: cn("text-lg leading-none font-semibold", className),
       ...props
     }
   );
-}
-function DialogDescription({
+});
+var DialogDescription = React6.forwardRef(function DialogDescription2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx10(
     DialogPrimitive.Description,
     {
+      ref,
       "data-slot": "dialog-description",
       className: cn("text-sm text-muted-foreground", className),
       ...props
     }
   );
-}
+});
 
 // src/ui/dropdown-menu.tsx
+import * as React7 from "react";
 import { CheckIcon as CheckIcon2, ChevronRightIcon, CircleIcon } from "lucide-react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { jsx as jsx11, jsxs as jsxs9 } from "react/jsx-runtime";
@@ -1106,25 +1130,27 @@ function DropdownMenuPortal({
 }) {
   return /* @__PURE__ */ jsx11(DropdownMenuPrimitive.Portal, { "data-slot": "dropdown-menu-portal", ...props });
 }
-function DropdownMenuTrigger({
+var DropdownMenuTrigger = React7.forwardRef(function DropdownMenuTrigger2({
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx11(
     DropdownMenuPrimitive.Trigger,
     {
+      ref,
       "data-slot": "dropdown-menu-trigger",
       ...props
     }
   );
-}
-function DropdownMenuContent({
+});
+var DropdownMenuContent = React7.forwardRef(function DropdownMenuContent2({
   className,
   sideOffset = 4,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx11(DropdownMenuPrimitive.Portal, { children: /* @__PURE__ */ jsx11(
     DropdownMenuPrimitive.Content,
     {
+      ref,
       "data-slot": "dropdown-menu-content",
       sideOffset,
       className: cn(
@@ -1134,21 +1160,22 @@ function DropdownMenuContent({
       ...props
     }
   ) });
-}
-function DropdownMenuGroup({
+});
+var DropdownMenuGroup = React7.forwardRef(function DropdownMenuGroup2({
   ...props
-}) {
-  return /* @__PURE__ */ jsx11(DropdownMenuPrimitive.Group, { "data-slot": "dropdown-menu-group", ...props });
-}
-function DropdownMenuItem({
+}, ref) {
+  return /* @__PURE__ */ jsx11(DropdownMenuPrimitive.Group, { ref, "data-slot": "dropdown-menu-group", ...props });
+});
+var DropdownMenuItem = React7.forwardRef(function DropdownMenuItem2({
   className,
   inset,
   variant = "default",
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx11(
     DropdownMenuPrimitive.Item,
     {
+      ref,
       "data-slot": "dropdown-menu-item",
       "data-inset": inset,
       "data-variant": variant,
@@ -1159,16 +1186,17 @@ function DropdownMenuItem({
       ...props
     }
   );
-}
-function DropdownMenuCheckboxItem({
+});
+var DropdownMenuCheckboxItem = React7.forwardRef(function DropdownMenuCheckboxItem2({
   className,
   children,
   checked,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsxs9(
     DropdownMenuPrimitive.CheckboxItem,
     {
+      ref,
       "data-slot": "dropdown-menu-checkbox-item",
       className: cn(
         "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -1182,26 +1210,28 @@ function DropdownMenuCheckboxItem({
       ]
     }
   );
-}
-function DropdownMenuRadioGroup({
+});
+var DropdownMenuRadioGroup = React7.forwardRef(function DropdownMenuRadioGroup2({
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx11(
     DropdownMenuPrimitive.RadioGroup,
     {
+      ref,
       "data-slot": "dropdown-menu-radio-group",
       ...props
     }
   );
-}
-function DropdownMenuRadioItem({
+});
+var DropdownMenuRadioItem = React7.forwardRef(function DropdownMenuRadioItem2({
   className,
   children,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsxs9(
     DropdownMenuPrimitive.RadioItem,
     {
+      ref,
       "data-slot": "dropdown-menu-radio-item",
       className: cn(
         "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -1214,15 +1244,16 @@ function DropdownMenuRadioItem({
       ]
     }
   );
-}
-function DropdownMenuLabel({
+});
+var DropdownMenuLabel = React7.forwardRef(function DropdownMenuLabel2({
   className,
   inset,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx11(
     DropdownMenuPrimitive.Label,
     {
+      ref,
       "data-slot": "dropdown-menu-label",
       "data-inset": inset,
       className: cn(
@@ -1232,27 +1263,29 @@ function DropdownMenuLabel({
       ...props
     }
   );
-}
-function DropdownMenuSeparator({
+});
+var DropdownMenuSeparator = React7.forwardRef(function DropdownMenuSeparator2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx11(
     DropdownMenuPrimitive.Separator,
     {
+      ref,
       "data-slot": "dropdown-menu-separator",
       className: cn("-mx-1 my-1 h-px bg-border", className),
       ...props
     }
   );
-}
-function DropdownMenuShortcut({
+});
+var DropdownMenuShortcut = React7.forwardRef(function DropdownMenuShortcut2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx11(
     "span",
     {
+      ref,
       "data-slot": "dropdown-menu-shortcut",
       className: cn(
         "ml-auto text-xs tracking-widest text-muted-foreground",
@@ -1261,21 +1294,22 @@ function DropdownMenuShortcut({
       ...props
     }
   );
-}
+});
 function DropdownMenuSub({
   ...props
 }) {
   return /* @__PURE__ */ jsx11(DropdownMenuPrimitive.Sub, { "data-slot": "dropdown-menu-sub", ...props });
 }
-function DropdownMenuSubTrigger({
+var DropdownMenuSubTrigger = React7.forwardRef(function DropdownMenuSubTrigger2({
   className,
   inset,
   children,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsxs9(
     DropdownMenuPrimitive.SubTrigger,
     {
+      ref,
       "data-slot": "dropdown-menu-sub-trigger",
       "data-inset": inset,
       className: cn(
@@ -1289,14 +1323,15 @@ function DropdownMenuSubTrigger({
       ]
     }
   );
-}
-function DropdownMenuSubContent({
+});
+var DropdownMenuSubContent = React7.forwardRef(function DropdownMenuSubContent2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx11(
     DropdownMenuPrimitive.SubContent,
     {
+      ref,
       "data-slot": "dropdown-menu-sub-content",
       className: cn(
         "z-50 min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-field border bg-popover p-1 text-popover-foreground shadow-sm data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
@@ -1305,7 +1340,7 @@ function DropdownMenuSubContent({
       ...props
     }
   );
-}
+});
 
 // src/ui/empty-state.tsx
 import { jsx as jsx12, jsxs as jsxs10 } from "react/jsx-runtime";
@@ -1346,9 +1381,9 @@ function EmptyState({
 }
 
 // src/ui/input.tsx
-import * as React5 from "react";
+import * as React8 from "react";
 import { jsx as jsx13 } from "react/jsx-runtime";
-var Input = React5.forwardRef(function Input2({ className, type, ...props }, ref) {
+var Input = React8.forwardRef(function Input2({ className, type, ...props }, ref) {
   return /* @__PURE__ */ jsx13(
     "input",
     {
@@ -1367,10 +1402,10 @@ var Input = React5.forwardRef(function Input2({ className, type, ...props }, ref
 });
 
 // src/ui/label.tsx
-import * as React6 from "react";
+import * as React9 from "react";
 import { Label as LabelPrimitive } from "radix-ui";
 import { jsx as jsx14 } from "react/jsx-runtime";
-var Label = React6.forwardRef(function Label2({
+var Label = React9.forwardRef(function Label2({
   className,
   ...props
 }, ref) {
@@ -1491,7 +1526,7 @@ function ListRow({
 }
 
 // src/ui/notice.tsx
-import * as React7 from "react";
+import * as React10 from "react";
 import { cva as cva4 } from "class-variance-authority";
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import { jsx as jsx16, jsxs as jsxs12 } from "react/jsx-runtime";
@@ -1552,7 +1587,7 @@ function Notice({
       className: cn(noticeVariants({ surface, size }), className),
       ...props,
       children: [
-        React7.isValidElement(Icon) ? Icon : Icon ? /* @__PURE__ */ jsx16(
+        React10.isValidElement(Icon) ? Icon : Icon ? /* @__PURE__ */ jsx16(
           Icon,
           {
             "aria-hidden": "true",
@@ -1656,6 +1691,7 @@ function SearchPill({
 }
 
 // src/ui/popover.tsx
+import * as React11 from "react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { jsx as jsx18 } from "react/jsx-runtime";
 function Popover({
@@ -1663,20 +1699,21 @@ function Popover({
 }) {
   return /* @__PURE__ */ jsx18(PopoverPrimitive.Root, { "data-slot": "popover", ...props });
 }
-function PopoverTrigger({
+var PopoverTrigger = React11.forwardRef(function PopoverTrigger2({
   ...props
-}) {
-  return /* @__PURE__ */ jsx18(PopoverPrimitive.Trigger, { "data-slot": "popover-trigger", ...props });
-}
-function PopoverContent({
+}, ref) {
+  return /* @__PURE__ */ jsx18(PopoverPrimitive.Trigger, { ref, "data-slot": "popover-trigger", ...props });
+});
+var PopoverContent = React11.forwardRef(function PopoverContent2({
   className,
   align = "center",
   sideOffset = 4,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx18(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx18(
     PopoverPrimitive.Content,
     {
+      ref,
       "data-slot": "popover-content",
       align,
       sideOffset,
@@ -1687,48 +1724,51 @@ function PopoverContent({
       ...props
     }
   ) });
-}
-function PopoverAnchor({
+});
+var PopoverAnchor = React11.forwardRef(function PopoverAnchor2({
   ...props
-}) {
-  return /* @__PURE__ */ jsx18(PopoverPrimitive.Anchor, { "data-slot": "popover-anchor", ...props });
-}
-function PopoverHeader({ className, ...props }) {
+}, ref) {
+  return /* @__PURE__ */ jsx18(PopoverPrimitive.Anchor, { ref, "data-slot": "popover-anchor", ...props });
+});
+var PopoverHeader = React11.forwardRef(function PopoverHeader2({ className, ...props }, ref) {
   return /* @__PURE__ */ jsx18(
     "div",
     {
+      ref,
       "data-slot": "popover-header",
       className: cn("flex flex-col gap-1 text-sm", className),
       ...props
     }
   );
-}
-function PopoverTitle({ className, ...props }) {
+});
+var PopoverTitle = React11.forwardRef(function PopoverTitle2({ className, ...props }, ref) {
   return /* @__PURE__ */ jsx18(
     "div",
     {
+      ref,
       "data-slot": "popover-title",
       className: cn("font-medium", className),
       ...props
     }
   );
-}
-function PopoverDescription({
+});
+var PopoverDescription = React11.forwardRef(function PopoverDescription2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx18(
     "p",
     {
+      ref,
       "data-slot": "popover-description",
       className: cn("text-muted-foreground", className),
       ...props
     }
   );
-}
+});
 
 // src/ui/segmented-control.tsx
-import * as React8 from "react";
+import * as React12 from "react";
 import { jsx as jsx19, jsxs as jsxs14 } from "react/jsx-runtime";
 function SegmentedControl({
   options,
@@ -1738,8 +1778,9 @@ function SegmentedControl({
   className,
   "aria-label": ariaLabel
 }) {
-  const refs = React8.useRef([]);
+  const refs = React12.useRef([]);
   const enabled = options.map((o, i) => ({ o, i })).filter(({ o }) => !o.disabled);
+  const tabStop = enabled.find(({ o }) => o.value === value)?.i ?? enabled[0]?.i ?? -1;
   const move = (from, delta) => {
     if (!enabled.length) return;
     const pos = enabled.findIndex(({ i }) => i === from);
@@ -1786,7 +1827,7 @@ function SegmentedControl({
             "aria-checked": checked,
             "aria-label": option["aria-label"],
             disabled: option.disabled,
-            tabIndex: checked ? 0 : -1,
+            tabIndex: index === tabStop ? 0 : -1,
             "data-slot": "button",
             onClick: () => onChange(option.value),
             onKeyDown: (e) => onKeyDown(e, index),
@@ -1811,6 +1852,7 @@ function SegmentedControl({
 }
 
 // src/ui/select.tsx
+import * as React13 from "react";
 import { CheckIcon as CheckIcon3, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import { jsx as jsx20, jsxs as jsxs15 } from "react/jsx-runtime";
@@ -1819,25 +1861,26 @@ function Select({
 }) {
   return /* @__PURE__ */ jsx20(SelectPrimitive.Root, { "data-slot": "select", ...props });
 }
-function SelectGroup({
+var SelectGroup = React13.forwardRef(function SelectGroup2({
   ...props
-}) {
-  return /* @__PURE__ */ jsx20(SelectPrimitive.Group, { "data-slot": "select-group", ...props });
-}
-function SelectValue({
+}, ref) {
+  return /* @__PURE__ */ jsx20(SelectPrimitive.Group, { ref, "data-slot": "select-group", ...props });
+});
+var SelectValue = React13.forwardRef(function SelectValue2({
   ...props
-}) {
-  return /* @__PURE__ */ jsx20(SelectPrimitive.Value, { "data-slot": "select-value", ...props });
-}
-function SelectTrigger({
+}, ref) {
+  return /* @__PURE__ */ jsx20(SelectPrimitive.Value, { ref, "data-slot": "select-value", ...props });
+});
+var SelectTrigger = React13.forwardRef(function SelectTrigger2({
   className,
   size = "default",
   children,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsxs15(
     SelectPrimitive.Trigger,
     {
+      ref,
       "data-slot": "select-trigger",
       "data-size": size,
       className: cn(
@@ -1851,17 +1894,18 @@ function SelectTrigger({
       ]
     }
   );
-}
-function SelectContent({
+});
+var SelectContent = React13.forwardRef(function SelectContent2({
   className,
   children,
   position = "item-aligned",
   align = "center",
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx20(SelectPrimitive.Portal, { children: /* @__PURE__ */ jsxs15(
     SelectPrimitive.Content,
     {
+      ref,
       "data-slot": "select-content",
       className: cn(
         "relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-field border bg-popover text-popover-foreground shadow-sm data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
@@ -1887,28 +1931,30 @@ function SelectContent({
       ]
     }
   ) });
-}
-function SelectLabel({
+});
+var SelectLabel = React13.forwardRef(function SelectLabel2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx20(
     SelectPrimitive.Label,
     {
+      ref,
       "data-slot": "select-label",
       className: cn("px-2 py-1.5 text-xs text-muted-foreground", className),
       ...props
     }
   );
-}
-function SelectItem({
+});
+var SelectItem = React13.forwardRef(function SelectItem2({
   className,
   children,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsxs15(
     SelectPrimitive.Item,
     {
+      ref,
       "data-slot": "select-item",
       className: cn(
         "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
@@ -1928,27 +1974,29 @@ function SelectItem({
       ]
     }
   );
-}
-function SelectSeparator({
+});
+var SelectSeparator = React13.forwardRef(function SelectSeparator2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx20(
     SelectPrimitive.Separator,
     {
+      ref,
       "data-slot": "select-separator",
       className: cn("pointer-events-none -mx-1 my-1 h-px bg-border", className),
       ...props
     }
   );
-}
-function SelectScrollUpButton({
+});
+var SelectScrollUpButton = React13.forwardRef(function SelectScrollUpButton2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx20(
     SelectPrimitive.ScrollUpButton,
     {
+      ref,
       "data-slot": "select-scroll-up-button",
       className: cn(
         "flex cursor-default items-center justify-center py-1",
@@ -1958,14 +2006,15 @@ function SelectScrollUpButton({
       children: /* @__PURE__ */ jsx20(ChevronUpIcon, { className: "size-4" })
     }
   );
-}
-function SelectScrollDownButton({
+});
+var SelectScrollDownButton = React13.forwardRef(function SelectScrollDownButton2({
   className,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx20(
     SelectPrimitive.ScrollDownButton,
     {
+      ref,
       "data-slot": "select-scroll-down-button",
       className: cn(
         "flex cursor-default items-center justify-center py-1",
@@ -1975,7 +2024,7 @@ function SelectScrollDownButton({
       children: /* @__PURE__ */ jsx20(ChevronDownIcon, { className: "size-4" })
     }
   );
-}
+});
 
 // src/ui/selectable-tile.tsx
 import { jsx as jsx21 } from "react/jsx-runtime";
@@ -2139,7 +2188,7 @@ function StatTile({
 }
 
 // src/ui/status-line.tsx
-import * as React9 from "react";
+import * as React14 from "react";
 import { jsx as jsx26, jsxs as jsxs18 } from "react/jsx-runtime";
 function StatusLine({
   title,
@@ -2149,7 +2198,7 @@ function StatusLine({
   className,
   ...props
 }) {
-  const headingId = React9.useId();
+  const headingId = React14.useId();
   if (!items.length) return null;
   return /* @__PURE__ */ jsxs18(
     "section",
@@ -2189,10 +2238,10 @@ function StatusLine({
 }
 
 // src/ui/switch.tsx
-import * as React10 from "react";
+import * as React15 from "react";
 import { Switch as SwitchPrimitive } from "radix-ui";
 import { jsx as jsx27 } from "react/jsx-runtime";
-var Switch = React10.forwardRef(function Switch2({
+var Switch = React15.forwardRef(function Switch2({
   className,
   size = "default",
   ...props
@@ -2222,9 +2271,9 @@ var Switch = React10.forwardRef(function Switch2({
 });
 
 // src/ui/textarea.tsx
-import * as React11 from "react";
+import * as React16 from "react";
 import { jsx as jsx28 } from "react/jsx-runtime";
-var Textarea = React11.forwardRef(function Textarea2({ className, ...props }, ref) {
+var Textarea = React16.forwardRef(function Textarea2({ className, ...props }, ref) {
   return /* @__PURE__ */ jsx28(
     "textarea",
     {
@@ -2240,6 +2289,7 @@ var Textarea = React11.forwardRef(function Textarea2({ className, ...props }, re
 });
 
 // src/ui/tooltip.tsx
+import * as React17 from "react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import { jsx as jsx29, jsxs as jsxs19 } from "react/jsx-runtime";
 function TooltipProvider({
@@ -2260,20 +2310,21 @@ function Tooltip({
 }) {
   return /* @__PURE__ */ jsx29(TooltipPrimitive.Root, { "data-slot": "tooltip", ...props });
 }
-function TooltipTrigger({
+var TooltipTrigger = React17.forwardRef(function TooltipTrigger2({
   ...props
-}) {
-  return /* @__PURE__ */ jsx29(TooltipPrimitive.Trigger, { "data-slot": "tooltip-trigger", ...props });
-}
-function TooltipContent({
+}, ref) {
+  return /* @__PURE__ */ jsx29(TooltipPrimitive.Trigger, { ref, "data-slot": "tooltip-trigger", ...props });
+});
+var TooltipContent = React17.forwardRef(function TooltipContent2({
   className,
   sideOffset = 0,
   children,
   ...props
-}) {
+}, ref) {
   return /* @__PURE__ */ jsx29(TooltipPrimitive.Portal, { children: /* @__PURE__ */ jsxs19(
     TooltipPrimitive.Content,
     {
+      ref,
       "data-slot": "tooltip-content",
       sideOffset,
       className: cn(
@@ -2287,7 +2338,7 @@ function TooltipContent({
       ]
     }
   ) });
-}
+});
 export {
   ActionCard,
   AlertDialog,

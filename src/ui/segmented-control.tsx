@@ -5,7 +5,8 @@ import { cn } from "../lib/utils";
  * SegmentedControl (Suunta D): yksi valinta muutamasta näkymästä tai
  * suodattimesta (Kuukausi / Vuosi, Kaikki / Somen / Blogi). Semantiikka on
  * radiogroup: nuolinäppäimet siirtävät valintaa, Home ja End hyppäävät
- * päihin, ja vain valittu vaihtoehto on Tab-järjestyksessä.
+ * päihin, ja vain valittu vaihtoehto on Tab-järjestyksessä (tai ensimmäinen
+ * käytettävä, jos valittu on estetty).
  *
  * Kun vaihtoehtoja on yli viisi tai ne eivät mahdu riville, käytä Selectiä.
  */
@@ -40,6 +41,11 @@ export function SegmentedControl<V extends string>({
   const enabled = options
     .map((o, i) => ({ o, i }))
     .filter(({ o }) => !o.disabled);
+  // Tab-pysäkki on valittu käytettävä vaihtoehto. Jos valittu on estetty tai
+  // arvoa ei löydy, pysäkki on ensimmäinen käytettävä, jotta ryhmään pääsee
+  // aina näppäimistöllä.
+  const tabStop =
+    enabled.find(({ o }) => o.value === value)?.i ?? enabled[0]?.i ?? -1;
 
   const move = (from: number, delta: number | "first" | "last") => {
     if (!enabled.length) return;
@@ -94,7 +100,7 @@ export function SegmentedControl<V extends string>({
             aria-checked={checked}
             aria-label={option["aria-label"]}
             disabled={option.disabled}
-            tabIndex={checked ? 0 : -1}
+            tabIndex={index === tabStop ? 0 : -1}
             data-slot="button"
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}

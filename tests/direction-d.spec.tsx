@@ -138,6 +138,39 @@ describe("SegmentedControl", () => {
     );
   });
 
+  test.each([
+    ["valittu vaihtoehto on estetty", "week"],
+    ["arvoa ei löydy vaihtoehdoista", "day"],
+  ] as const)(
+    "Tab-pysäkki on ensimmäinen käytettävä, kun %s",
+    (_case, value) => {
+      render(
+        <SegmentedControl
+          aria-label="Näkymä"
+          value={value as "week"}
+          onChange={() => {}}
+          options={[
+            { value: "week", label: "Viikko", disabled: true },
+            { value: "month", label: "Kuukausi" },
+            { value: "year", label: "Vuosi" },
+          ]}
+        />,
+      );
+      const radios = screen.getAllByRole("radio");
+      const stops = radios.filter((r) => r.getAttribute("tabindex") === "0");
+      expect(stops.map((r) => r.textContent)).toEqual(["Kuukausi"]);
+      // aria-checked seuraa edelleen ohjattua arvoa
+      expect(screen.getByRole("radio", { name: "Kuukausi" })).toHaveAttribute(
+        "aria-checked",
+        "false",
+      );
+      expect(screen.getByRole("radio", { name: "Viikko" })).toHaveAttribute(
+        "aria-checked",
+        value === "week" ? "true" : "false",
+      );
+    },
+  );
+
   test("napsautus valitsee", () => {
     render(<Segmented />);
     fireEvent.click(screen.getByRole("radio", { name: "Vuosi" }));
