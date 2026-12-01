@@ -4,6 +4,23 @@ import { Plus } from "lucide-react";
 import { Button } from "../src/ui/button";
 
 describe("Button", () => {
+  // Teeman base-kerros piirtää kaikkiin painikkeisiin ja linkkeihin kiinteän
+  // 2 px:n fokusrenkaan (theme.css). outline-none utilities-kerroksessa
+  // peittäisi sen, ja jäljelle jäisi vain haalea puoliläpinäkyvä rengas.
+  test.each([
+    ["painike", <Button key="b">Tallenna</Button>],
+    [
+      "linkki (asChild)",
+      <Button key="a" asChild>
+        <a href="/x">Avaa</a>
+      </Button>,
+    ],
+  ] as const)("%s ei piilota teeman fokusrengasta", (_name, element) => {
+    const { container } = render(element);
+    const el = container.firstElementChild as HTMLElement;
+    expect(el.className).not.toMatch(/(^|\s)outline-(none|hidden)(\s|$)/);
+  });
+
   test("oletuksena primary ja md", () => {
     render(<Button>Hyväksy suunnitelma</Button>);
     const btn = screen.getByRole("button", { name: "Hyväksy suunnitelma" });

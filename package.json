@@ -1,6 +1,6 @@
 {
   "name": "@rascal/theme",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Rascalin yhteinen tyylikirjasto: tokenit (Tailwind v4), komponentit ja vahti kaikille Rascalin fronteille",
   "type": "module",
   "sideEffects": [

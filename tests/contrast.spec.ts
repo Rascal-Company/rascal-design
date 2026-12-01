@@ -1,4 +1,7 @@
 import { describe, it, expect } from "vitest";
+import { createElement } from "react";
+import { render } from "@testing-library/react";
+import { Switch } from "../src/ui/switch";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { contrastRatio } from "../src/lib/color-contrast";
@@ -70,5 +73,51 @@ describe.each(Object.entries(MODES))("kontrasti: %s", (_mode, vars) => {
     const b = vars[bg];
     if (!f || !b) throw new Error(`Token puuttuu: --${f ? bg : fg}`);
     expect(contrastRatio(f, b)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+/**
+ * Ei-tekstuaaliset osat (WCAG 1.4.11): fokusrengas erottuu pinnoista
+ * vähintään 3:1.
+ */
+const NON_TEXT_ON_SURFACE: Array<[string, string]> = [
+  ["ring", "background"],
+  ["ring", "card"],
+];
+
+describe.each(Object.entries(MODES))("ei-tekstuaalinen kontrasti: %s", (_mode, vars) => {
+  it.each(NON_TEXT_ON_SURFACE)("%s pinnalla %s ≥ 3:1", (fg, bg) => {
+    const f = vars[fg];
+    const b = vars[bg];
+    if (!f || !b) throw new Error(`Token puuttuu: --${f ? bg : fg}`);
+    expect(contrastRatio(f, b)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+/**
+ * Switch pois päältä: nupin täyttö erottuu radasta vähintään 3:1, jotta tila
+ * näkyy ilman väriä tai tekstiä. Vain vaaleat tilat: tummassa nuppi on
+ * --foreground lähes mustalla radalla.
+ */
+function unchecked(className: string): string | undefined {
+  const classes = className.split(/\s+/);
+  const state = classes
+    .map((c) => c.match(/^data-\[state=unchecked\]:bg-([\w-]+)$/)?.[1])
+    .find(Boolean);
+  return state ?? classes.map((c) => c.match(/^bg-([\w-]+)$/)?.[1]).find(Boolean);
+}
+
+describe.each(["oranssi vaalea", "sininen vaalea"])("Switch pois päältä: %s", (mode) => {
+  it("nuppi erottuu radasta ≥ 3:1", () => {
+    const { container } = render(createElement(Switch, { "aria-label": "Piilota" }));
+    const track = container.querySelector('[data-slot="switch"]');
+    const thumb = container.querySelector('[data-slot="switch-thumb"]');
+    const trackToken = unchecked(track?.className ?? "");
+    const thumbToken = unchecked(thumb?.className ?? "");
+    const vars = MODES[mode]!;
+    const t = trackToken && vars[trackToken];
+    const n = thumbToken && vars[thumbToken];
+    if (!t || !n) throw new Error(`Token puuttuu: rata ${trackToken}, nuppi ${thumbToken}`);
+    expect(contrastRatio(n, t)).toBeGreaterThanOrEqual(3);
   });
 });
