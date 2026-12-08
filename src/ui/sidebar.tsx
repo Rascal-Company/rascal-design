@@ -240,12 +240,14 @@ export function SidebarHeader({ className, ...props }: React.ComponentProps<"div
   );
 }
 
+// Valikko vierii, mutta ilman näkyvää palkkia, kuten Rascal AI:n navigaatio (RAS-1733). Selain
+// piirtää palkin sivun vaalean värimaailman mukaan, joten tumman palkin päällä se näytti vieraalta.
 export function SidebarContent({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
       data-slot="sidebar-content"
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto px-3 py-2 [scrollbar-width:thin]",
+        "flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
       {...props}

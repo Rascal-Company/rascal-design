@@ -27,7 +27,7 @@ Sovellukset näyttävät samalta. Pinnat, teksti, pyöristykset, syvyys, tilavä
 ## Käyttöönotto
 
 ```bash
-npm i "@rascal/theme@https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.4.2.tar.gz"
+npm i "@rascal/theme@https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.4.3.tar.gz"
 ```
 
 Sovelluksen pää-CSS:
