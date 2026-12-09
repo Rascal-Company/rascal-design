@@ -12,6 +12,7 @@ import {
   isActivePath,
   Sidebar,
   SidebarCollapseButton,
+  SidebarContent,
   SidebarItem,
   SidebarProvider,
   SidebarSection,
@@ -308,6 +309,21 @@ describe("Sidebar", () => {
     expect(document.documentElement.style.getPropertyValue("--sidebar-width")).toBe("70px");
     expect(screen.getByRole("link", { name: /Julkaisut/ })).toBeInTheDocument();
     expect(screen.queryByText("Beta")).toBeNull();
+  });
+
+  // RAS-1733: tumman palkin päällä selaimen palkki piirtyi vaaleana, koska sivun värimaailma
+  // on vaalea. Valikko vierii silti hiirellä ja kosketuksella, kuten Rascal AI:n omassa.
+  test("valikko vierii ilman näkyvää vierityspalkkia", () => {
+    render(
+      <SidebarProvider defaultCollapsed={false}>
+        <Sidebar aria-label="Päävalikko">
+          <SidebarContent aria-label="Valikko" />
+        </Sidebar>
+      </SidebarProvider>,
+    );
+    const content = screen.getByRole("navigation", { name: "Valikko" });
+    expect(content).toHaveClass("overflow-y-auto", "[scrollbar-width:none]", "[&::-webkit-scrollbar]:hidden");
+    expect(content).not.toHaveClass("[scrollbar-width:thin]");
   });
 });
 
