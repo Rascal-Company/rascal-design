@@ -14,7 +14,7 @@ Sovellukset näyttävät samalta. Pinnat, teksti, pyöristykset, syvyys, tilavä
 | Vienti | Mitä |
 |---|---|
 | `@rascal/theme/theme.css` | Tokenit (Tailwind v4): värit rooleina, tekstiasteikko, pyöristys, syvyys, liike. Vaalea ja tumma tila, kaksi aksenttia. |
-| `@rascal/theme/ui` | Komponentit: Button, Card, ActionCard, PageHeader, StatTile, BigNumber, TrendLabel, Chip, ListRow, SelectableTile, SegmentedControl, StatusLine, EmptyState, Notice, LineChart/BarChart/PaceChart sekä Radix-pohjaiset Dialog, AlertDialog, DropdownMenu, Popover, Tooltip, Select, Checkbox, Switch, Input, Textarea, Label, Separator, Skeleton, Badge. Lisäksi `cn()`. |
+| `@rascal/theme/ui` | Komponentit: Button, Card, ActionCard, PageContainer, PageHeader, StatTile, BigNumber, TrendLabel, Chip, ListRow, SelectableTile, SegmentedControl, StatusLine, EmptyState, Notice, LineChart/BarChart/PaceChart sekä Radix-pohjaiset Dialog, AlertDialog, DropdownMenu, Popover, Tooltip, Select, Checkbox, Switch, Input, Textarea, Label, Separator, Skeleton, Badge. Lisäksi `cn()`. |
 | `@rascal/theme/ui` (sovelluksen runko) | `SidebarProvider`, `Sidebar`, `SidebarHeader`/`Content`/`Footer`, `SidebarSection`, `SidebarItem`, `SidebarBrand`, `SidebarCollapseButton`, `isActivePath`, `bestActiveHref`; `AccountMenu` + `AccountAvatar` (tili, brändit, tuotteen vaihto); `NotificationBell`. |
 | `@rascal/theme/ui` (listat ja paneelit) | `Tabs`/`TabsList`/`TabsTrigger`/`TabsContent` ja reittivälilehdet `NavTabs`; `Table`-osat ja `DataTable` (TanStack: lajittelu, sivutus, valinta, selain- tai palvelintila); `Pagination`; `SearchInput`; `Sheet` (`side="bottom"` mobiilin alapaneeli, `"right"` sivupaneeli). |
 | `@rascal/theme/ui/toast` | `Toaster` (kerran juuressa), `toast`, `showToast(message, type)`, `showUndoToast`. Vaatii `sonner`in. |
@@ -27,7 +27,7 @@ Sovellukset näyttävät samalta. Pinnat, teksti, pyöristykset, syvyys, tilavä
 ## Käyttöönotto
 
 ```bash
-npm i "@rascal/theme@https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.4.3.tar.gz"
+npm i "@rascal/theme@https://github.com/Rascal-Company/rascal-design/archive/refs/tags/v0.5.0.tar.gz"
 ```
 
 Sovelluksen pää-CSS:
@@ -79,7 +79,28 @@ npx rascal-design-check            # kaatuu, jos rikkomuksia tuli lisää
 - Ei liukuvärejä, lasipintoja eikä emojeja. Ikonit tulevat lucide-reactista.
 - Yksi korostettu (primary) toiminto per näkymä. Korostusvärin päällä teksti on `text-primary-foreground`, ei `text-white`.
 - Sivu alkaa PageHeaderilla, jonka otsikko on tilannetta kuvaava lause.
+- Sivun sisältö on PageContainerissa: keskellä ja enintään sivun leveyden levyinen, ei koko ikkunan levyinen (ks. Sivun leveys).
 - Trendi on aina TrendLabel: nuoli ja sana, ei pelkkä väri.
+
+## Sivun leveys (v0.5.0)
+
+Leveällä näytöllä sisältö pysyy keskellä. `PageContainer` antaa leveyden ja keskityksen, `width` valitsee portaan. Samat leveydet ovat luokkina `max-w-page-*` (tokenit `--container-page-*` theme.css:ssä). Portaat on otettu Rascal AI:n (beta) ja CRM:n sivuista joulukuussa 2026:
+
+| `width` | Luokka | Leveys | Käyttö nyt |
+|---|---|---|---|
+| `narrow` | `max-w-page-narrow` | 768 px | lomakkeet ja luettava teksti (Rascal AI: raportit, käyttöönotto) |
+| `compact` | `max-w-page-compact` | 1152 px | tavallinen sivu Rascal AI:ssa (tilit, mainonta, SEO); CRM:n soittokeskus, massapuhelut ja sekvenssit (nyt 1080) |
+| `default` | `max-w-page` | 1280 px | CRM:n sivut ja yleisnäkymä, Rascal AI:n analytiikka |
+| `wide` | `max-w-page-wide` | 1440 px | Rascal AI:n dashboard |
+| `full` | `max-w-page-full` | 1700 px | sisällön työtilat (julkaisut, blogi, brändi, sähköpostimarkkinointi; nyt 1600–1760) |
+
+```tsx
+<PageContainer>
+  <PageHeader label="Asiakkaat" title="6 yritystä ja 10 kontaktia." />
+</PageContainer>
+```
+
+Sivun reunus (padding) tulee sovelluksen kehyksestä, ei PageContainerista. Sivu, joka ulottuu tarkoituksella reunasta reunaan (esim. CRM:n yleisnäkymän työpöytä), rajaa itsensä itse.
 
 ## Mitä sovellus ei enää tee itse (v0.4.0)
 

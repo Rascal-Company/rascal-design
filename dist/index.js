@@ -2402,9 +2402,34 @@ function NotificationBell({
   ] });
 }
 
+// src/ui/page-container.tsx
+import * as React14 from "react";
+import { jsx as jsx23 } from "react/jsx-runtime";
+var PAGE_WIDTH_CLASS = {
+  narrow: "max-w-page-narrow",
+  compact: "max-w-page-compact",
+  default: "max-w-page",
+  wide: "max-w-page-wide",
+  full: "max-w-page-full"
+};
+var PageContainer = React14.forwardRef(
+  function PageContainer2({ width = "default", className, ...props }, ref) {
+    return /* @__PURE__ */ jsx23(
+      "div",
+      {
+        ref,
+        "data-slot": "page-container",
+        "data-width": width,
+        className: cn("mx-auto w-full", PAGE_WIDTH_CLASS[width], className),
+        ...props
+      }
+    );
+  }
+);
+
 // src/ui/page-header.tsx
 import { Search } from "lucide-react";
-import { jsx as jsx23, jsxs as jsxs16 } from "react/jsx-runtime";
+import { jsx as jsx24, jsxs as jsxs16 } from "react/jsx-runtime";
 function PageHeader({
   label,
   title,
@@ -2422,16 +2447,16 @@ function PageHeader({
       ...props,
       children: [
         (search || actions) && /* @__PURE__ */ jsxs16("div", { className: "flex flex-wrap items-center justify-between gap-3 sm:order-none", children: [
-          /* @__PURE__ */ jsx23("span", { className: "text-body-sm font-medium text-muted-foreground", children: label }),
+          /* @__PURE__ */ jsx24("span", { className: "text-body-sm font-medium text-muted-foreground", children: label }),
           /* @__PURE__ */ jsxs16("div", { className: "flex flex-wrap items-center gap-2", children: [
             search,
             actions
           ] })
         ] }),
-        !search && !actions && /* @__PURE__ */ jsx23("span", { className: "text-body-sm font-medium text-muted-foreground", children: label }),
+        !search && !actions && /* @__PURE__ */ jsx24("span", { className: "text-body-sm font-medium text-muted-foreground", children: label }),
         /* @__PURE__ */ jsxs16("div", { className: "flex flex-col gap-1", children: [
-          /* @__PURE__ */ jsx23("h1", { className: "m-0 max-w-4xl text-title font-semibold tracking-tight text-foreground sm:text-headline", children: title }),
-          description && /* @__PURE__ */ jsx23("p", { className: "m-0 max-w-3xl text-body text-muted-foreground", children: description })
+          /* @__PURE__ */ jsx24("h1", { className: "m-0 max-w-4xl text-title font-semibold tracking-tight text-foreground sm:text-headline", children: title }),
+          description && /* @__PURE__ */ jsx24("p", { className: "m-0 max-w-3xl text-body text-muted-foreground", children: description })
         ] })
       ]
     }
@@ -2457,19 +2482,19 @@ function SearchPill({
       ),
       ...props,
       children: [
-        /* @__PURE__ */ jsx23(Search, { "aria-hidden": "true", className: "size-4" }),
-        /* @__PURE__ */ jsx23("span", { children: label }),
-        /* @__PURE__ */ jsx23("kbd", { className: "numeric rounded-sm border border-border bg-muted px-1 text-caption text-muted-foreground", children: shortcut })
+        /* @__PURE__ */ jsx24(Search, { "aria-hidden": "true", className: "size-4" }),
+        /* @__PURE__ */ jsx24("span", { children: label }),
+        /* @__PURE__ */ jsx24("kbd", { className: "numeric rounded-sm border border-border bg-muted px-1 text-caption text-muted-foreground", children: shortcut })
       ]
     }
   );
 }
 
 // src/ui/search-input.tsx
-import * as React14 from "react";
+import * as React15 from "react";
 import { Search as Search2, X as X3 } from "lucide-react";
-import { jsx as jsx24, jsxs as jsxs17 } from "react/jsx-runtime";
-var SearchInput = React14.forwardRef(
+import { jsx as jsx25, jsxs as jsxs17 } from "react/jsx-runtime";
+var SearchInput = React15.forwardRef(
   function SearchInput2({
     className,
     value,
@@ -2483,9 +2508,9 @@ var SearchInput = React14.forwardRef(
     placeholder = "Hae",
     ...props
   }, forwardedRef) {
-    const innerRef = React14.useRef(null);
-    const [text, setText] = React14.useState(String(value ?? defaultValue ?? ""));
-    React14.useEffect(() => {
+    const innerRef = React15.useRef(null);
+    const [text, setText] = React15.useState(String(value ?? defaultValue ?? ""));
+    React15.useEffect(() => {
       if (value !== void 0) setText(String(value ?? ""));
     }, [value]);
     const current = text;
@@ -2494,8 +2519,8 @@ var SearchInput = React14.forwardRef(
       if (typeof forwardedRef === "function") forwardedRef(el);
       else if (forwardedRef) forwardedRef.current = el;
     };
-    const timer = React14.useRef(null);
-    React14.useEffect(
+    const timer = React15.useRef(null);
+    React15.useEffect(
       () => () => {
         if (timer.current) clearTimeout(timer.current);
       },
@@ -2517,14 +2542,14 @@ var SearchInput = React14.forwardRef(
         "data-slot": "search-input",
         className: cn("relative w-full min-w-0", className),
         children: [
-          /* @__PURE__ */ jsx24(
+          /* @__PURE__ */ jsx25(
             Search2,
             {
               "aria-hidden": "true",
               className: "pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             }
           ),
-          /* @__PURE__ */ jsx24(
+          /* @__PURE__ */ jsx25(
             "input",
             {
               ref: setRefs,
@@ -2552,7 +2577,7 @@ var SearchInput = React14.forwardRef(
               ...props
             }
           ),
-          current && /* @__PURE__ */ jsx24(
+          current && /* @__PURE__ */ jsx25(
             "button",
             {
               type: "button",
@@ -2563,7 +2588,7 @@ var SearchInput = React14.forwardRef(
                 innerRef.current?.focus();
               },
               className: "absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              children: /* @__PURE__ */ jsx24(X3, { "aria-hidden": "true", className: "size-3.5" })
+              children: /* @__PURE__ */ jsx25(X3, { "aria-hidden": "true", className: "size-3.5" })
             }
           )
         ]
@@ -2573,8 +2598,8 @@ var SearchInput = React14.forwardRef(
 );
 
 // src/ui/segmented-control.tsx
-import * as React15 from "react";
-import { jsx as jsx25, jsxs as jsxs18 } from "react/jsx-runtime";
+import * as React16 from "react";
+import { jsx as jsx26, jsxs as jsxs18 } from "react/jsx-runtime";
 function SegmentedControl({
   options,
   value,
@@ -2583,7 +2608,7 @@ function SegmentedControl({
   className,
   "aria-label": ariaLabel
 }) {
-  const refs = React15.useRef([]);
+  const refs = React16.useRef([]);
   const enabled = options.map((o, i) => ({ o, i })).filter(({ o }) => !o.disabled);
   const tabStop = enabled.find(({ o }) => o.value === value)?.i ?? enabled[0]?.i ?? -1;
   const move = (from, delta) => {
@@ -2609,7 +2634,7 @@ function SegmentedControl({
     e.preventDefault();
     move(index, delta);
   };
-  return /* @__PURE__ */ jsx25(
+  return /* @__PURE__ */ jsx26(
     "div",
     {
       role: "radiogroup",
@@ -2657,7 +2682,7 @@ function SegmentedControl({
 }
 
 // src/ui/selectable-tile.tsx
-import { jsx as jsx26 } from "react/jsx-runtime";
+import { jsx as jsx27 } from "react/jsx-runtime";
 function tileClass(selected, density = "default") {
   return cn(
     "group/tile flex min-w-0 cursor-pointer flex-col rounded-card border bg-card text-left text-foreground",
@@ -2672,7 +2697,7 @@ function SelectableTile(props) {
   const Link = useRascalLink();
   if (props.href !== void 0) {
     const { href, selected: selected2, density: density2, className: className2, children: children2, ...rest2 } = props;
-    return /* @__PURE__ */ jsx26(
+    return /* @__PURE__ */ jsx27(
       Link,
       {
         href,
@@ -2685,7 +2710,7 @@ function SelectableTile(props) {
     );
   }
   const { selected, density, className, children, onClick, ...rest } = props;
-  return /* @__PURE__ */ jsx26(
+  return /* @__PURE__ */ jsx27(
     "button",
     {
       type: "button",
@@ -2702,14 +2727,14 @@ function SelectableTile(props) {
 
 // src/ui/separator.tsx
 import { Separator as SeparatorPrimitive } from "radix-ui";
-import { jsx as jsx27 } from "react/jsx-runtime";
+import { jsx as jsx28 } from "react/jsx-runtime";
 function Separator({
   className,
   orientation = "horizontal",
   decorative = true,
   ...props
 }) {
-  return /* @__PURE__ */ jsx27(
+  return /* @__PURE__ */ jsx28(
     SeparatorPrimitive.Root,
     {
       "data-slot": "separator",
@@ -2725,21 +2750,21 @@ function Separator({
 }
 
 // src/ui/sheet.tsx
-import * as React16 from "react";
+import * as React17 from "react";
 import { XIcon } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
-import { jsx as jsx28, jsxs as jsxs19 } from "react/jsx-runtime";
+import { jsx as jsx29, jsxs as jsxs19 } from "react/jsx-runtime";
 function Sheet(props) {
-  return /* @__PURE__ */ jsx28(SheetPrimitive.Root, { "data-slot": "sheet", ...props });
+  return /* @__PURE__ */ jsx29(SheetPrimitive.Root, { "data-slot": "sheet", ...props });
 }
-var SheetTrigger = React16.forwardRef(function SheetTrigger2(props, ref) {
-  return /* @__PURE__ */ jsx28(SheetPrimitive.Trigger, { ref, "data-slot": "sheet-trigger", ...props });
+var SheetTrigger = React17.forwardRef(function SheetTrigger2(props, ref) {
+  return /* @__PURE__ */ jsx29(SheetPrimitive.Trigger, { ref, "data-slot": "sheet-trigger", ...props });
 });
-var SheetClose = React16.forwardRef(function SheetClose2(props, ref) {
-  return /* @__PURE__ */ jsx28(SheetPrimitive.Close, { ref, "data-slot": "sheet-close", ...props });
+var SheetClose = React17.forwardRef(function SheetClose2(props, ref) {
+  return /* @__PURE__ */ jsx29(SheetPrimitive.Close, { ref, "data-slot": "sheet-close", ...props });
 });
-var SheetOverlay = React16.forwardRef(function SheetOverlay2({ className, ...props }, ref) {
-  return /* @__PURE__ */ jsx28(
+var SheetOverlay = React17.forwardRef(function SheetOverlay2({ className, ...props }, ref) {
+  return /* @__PURE__ */ jsx29(
     SheetPrimitive.Overlay,
     {
       ref,
@@ -2757,7 +2782,7 @@ var sideClass = {
   left: "inset-y-0 left-0 h-full w-full border-r sm:max-w-md data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
   bottom: "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-card border-t pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom"
 };
-var SheetContent = React16.forwardRef(function SheetContent2({
+var SheetContent = React17.forwardRef(function SheetContent2({
   className,
   children,
   side = "right",
@@ -2769,7 +2794,7 @@ var SheetContent = React16.forwardRef(function SheetContent2({
 }, ref) {
   const handle = showHandle ?? side === "bottom";
   return /* @__PURE__ */ jsxs19(SheetPrimitive.Portal, { children: [
-    /* @__PURE__ */ jsx28(SheetOverlay, { className: overlayClassName }),
+    /* @__PURE__ */ jsx29(SheetOverlay, { className: overlayClassName }),
     /* @__PURE__ */ jsxs19(
       SheetPrimitive.Content,
       {
@@ -2784,7 +2809,7 @@ var SheetContent = React16.forwardRef(function SheetContent2({
         ),
         ...props,
         children: [
-          handle && /* @__PURE__ */ jsx28(
+          handle && /* @__PURE__ */ jsx29(
             "div",
             {
               "aria-hidden": "true",
@@ -2792,13 +2817,13 @@ var SheetContent = React16.forwardRef(function SheetContent2({
             }
           ),
           children,
-          showCloseButton && /* @__PURE__ */ jsx28(
+          showCloseButton && /* @__PURE__ */ jsx29(
             SheetPrimitive.Close,
             {
               "data-slot": "sheet-close",
               "aria-label": closeLabel,
               className: "absolute top-3 right-3 inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              children: /* @__PURE__ */ jsx28(XIcon, { "aria-hidden": "true", className: "size-4" })
+              children: /* @__PURE__ */ jsx29(XIcon, { "aria-hidden": "true", className: "size-4" })
             }
           )
         ]
@@ -2807,7 +2832,7 @@ var SheetContent = React16.forwardRef(function SheetContent2({
   ] });
 });
 function SheetHeader({ className, ...props }) {
-  return /* @__PURE__ */ jsx28(
+  return /* @__PURE__ */ jsx29(
     "div",
     {
       "data-slot": "sheet-header",
@@ -2817,7 +2842,7 @@ function SheetHeader({ className, ...props }) {
   );
 }
 function SheetBody({ className, ...props }) {
-  return /* @__PURE__ */ jsx28(
+  return /* @__PURE__ */ jsx29(
     "div",
     {
       "data-slot": "sheet-body",
@@ -2827,7 +2852,7 @@ function SheetBody({ className, ...props }) {
   );
 }
 function SheetFooter({ className, ...props }) {
-  return /* @__PURE__ */ jsx28(
+  return /* @__PURE__ */ jsx29(
     "div",
     {
       "data-slot": "sheet-footer",
@@ -2839,8 +2864,8 @@ function SheetFooter({ className, ...props }) {
     }
   );
 }
-var SheetTitle = React16.forwardRef(function SheetTitle2({ className, ...props }, ref) {
-  return /* @__PURE__ */ jsx28(
+var SheetTitle = React17.forwardRef(function SheetTitle2({ className, ...props }, ref) {
+  return /* @__PURE__ */ jsx29(
     SheetPrimitive.Title,
     {
       ref,
@@ -2850,8 +2875,8 @@ var SheetTitle = React16.forwardRef(function SheetTitle2({ className, ...props }
     }
   );
 });
-var SheetDescription = React16.forwardRef(function SheetDescription2({ className, ...props }, ref) {
-  return /* @__PURE__ */ jsx28(
+var SheetDescription = React17.forwardRef(function SheetDescription2({ className, ...props }, ref) {
+  return /* @__PURE__ */ jsx29(
     SheetPrimitive.Description,
     {
       ref,
@@ -2863,18 +2888,18 @@ var SheetDescription = React16.forwardRef(function SheetDescription2({ className
 });
 
 // src/ui/sidebar.tsx
-import * as React18 from "react";
+import * as React19 from "react";
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 // src/ui/tooltip.tsx
-import * as React17 from "react";
+import * as React18 from "react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
-import { jsx as jsx29, jsxs as jsxs20 } from "react/jsx-runtime";
+import { jsx as jsx30, jsxs as jsxs20 } from "react/jsx-runtime";
 function TooltipProvider({
   delayDuration = 0,
   ...props
 }) {
-  return /* @__PURE__ */ jsx29(
+  return /* @__PURE__ */ jsx30(
     TooltipPrimitive.Provider,
     {
       "data-slot": "tooltip-provider",
@@ -2886,20 +2911,20 @@ function TooltipProvider({
 function Tooltip({
   ...props
 }) {
-  return /* @__PURE__ */ jsx29(TooltipPrimitive.Root, { "data-slot": "tooltip", ...props });
+  return /* @__PURE__ */ jsx30(TooltipPrimitive.Root, { "data-slot": "tooltip", ...props });
 }
-var TooltipTrigger = React17.forwardRef(function TooltipTrigger2({
+var TooltipTrigger = React18.forwardRef(function TooltipTrigger2({
   ...props
 }, ref) {
-  return /* @__PURE__ */ jsx29(TooltipPrimitive.Trigger, { ref, "data-slot": "tooltip-trigger", ...props });
+  return /* @__PURE__ */ jsx30(TooltipPrimitive.Trigger, { ref, "data-slot": "tooltip-trigger", ...props });
 });
-var TooltipContent = React17.forwardRef(function TooltipContent2({
+var TooltipContent = React18.forwardRef(function TooltipContent2({
   className,
   sideOffset = 0,
   children,
   ...props
 }, ref) {
-  return /* @__PURE__ */ jsx29(TooltipPrimitive.Portal, { children: /* @__PURE__ */ jsxs20(
+  return /* @__PURE__ */ jsx30(TooltipPrimitive.Portal, { children: /* @__PURE__ */ jsxs20(
     TooltipPrimitive.Content,
     {
       ref,
@@ -2912,14 +2937,14 @@ var TooltipContent = React17.forwardRef(function TooltipContent2({
       ...props,
       children: [
         children,
-        /* @__PURE__ */ jsx29(TooltipPrimitive.Arrow, { className: "z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-xs bg-foreground fill-foreground" })
+        /* @__PURE__ */ jsx30(TooltipPrimitive.Arrow, { className: "z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-xs bg-foreground fill-foreground" })
       ]
     }
   ) });
 });
 
 // src/ui/sidebar.tsx
-import { Fragment as Fragment3, jsx as jsx30, jsxs as jsxs21 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx31, jsxs as jsxs21 } from "react/jsx-runtime";
 var SIDEBAR_WIDTH_COLLAPSED = 70;
 var SIDEBAR_WIDTH_EXPANDED = 240;
 function isActivePath(pathname, href, options = {}) {
@@ -2947,9 +2972,9 @@ function bestActiveHref(pathname, hrefs) {
   }
   return best;
 }
-var SidebarContext = React18.createContext(null);
+var SidebarContext = React19.createContext(null);
 function useSidebar() {
-  const ctx = React18.useContext(SidebarContext);
+  const ctx = React19.useContext(SidebarContext);
   if (!ctx) throw new Error("useSidebar: SidebarProvider puuttuu");
   return ctx;
 }
@@ -2970,17 +2995,17 @@ function SidebarProvider({
   visible = true,
   cssVar = true
 }) {
-  const [pinnedCollapsed, setPinned] = React18.useState(
+  const [pinnedCollapsed, setPinned] = React19.useState(
     expand === "hover" ? true : defaultCollapsed
   );
-  React18.useEffect(() => {
+  React19.useEffect(() => {
     if (expand === "hover" || !storageKey) return;
     setPinned(readStored(storageKey, defaultCollapsed));
   }, [expand, storageKey, defaultCollapsed]);
-  const [hovered, setHovered] = React18.useState(false);
-  const [held, holdOpen] = React18.useState(false);
+  const [hovered, setHovered] = React19.useState(false);
+  const [held, holdOpen] = React19.useState(false);
   const collapsed = held ? false : expand === "hover" ? !hovered : pinnedCollapsed;
-  const setPinnedCollapsed = React18.useCallback(
+  const setPinnedCollapsed = React19.useCallback(
     (next) => {
       setPinned(next);
       if (storageKey) {
@@ -2992,12 +3017,12 @@ function SidebarProvider({
     },
     [storageKey]
   );
-  React18.useEffect(() => {
+  React19.useEffect(() => {
     if (!cssVar) return;
     const reserved = !visible ? 0 : expand === "hover" || collapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED;
     document.documentElement.style.setProperty("--sidebar-width", `${reserved}px`);
   }, [collapsed, expand, visible, cssVar]);
-  const value = React18.useMemo(
+  const value = React19.useMemo(
     () => ({
       collapsed,
       pinnedCollapsed,
@@ -3009,11 +3034,11 @@ function SidebarProvider({
     }),
     [collapsed, pinnedCollapsed, setPinnedCollapsed, expand]
   );
-  return /* @__PURE__ */ jsx30(SidebarContext.Provider, { value, children: /* @__PURE__ */ jsx30(TooltipProvider, { delayDuration: 150, children }) });
+  return /* @__PURE__ */ jsx31(SidebarContext.Provider, { value, children: /* @__PURE__ */ jsx31(TooltipProvider, { delayDuration: 150, children }) });
 }
 function Sidebar({ className, children, ...props }) {
   const { collapsed, expand, setHovered } = useSidebar();
-  return /* @__PURE__ */ jsx30(
+  return /* @__PURE__ */ jsx31(
     "aside",
     {
       "data-slot": "sidebar",
@@ -3033,7 +3058,7 @@ function Sidebar({ className, children, ...props }) {
   );
 }
 function SidebarHeader({ className, ...props }) {
-  return /* @__PURE__ */ jsx30(
+  return /* @__PURE__ */ jsx31(
     "div",
     {
       "data-slot": "sidebar-header",
@@ -3043,7 +3068,7 @@ function SidebarHeader({ className, ...props }) {
   );
 }
 function SidebarContent({ className, ...props }) {
-  return /* @__PURE__ */ jsx30(
+  return /* @__PURE__ */ jsx31(
     "nav",
     {
       "data-slot": "sidebar-content",
@@ -3056,7 +3081,7 @@ function SidebarContent({ className, ...props }) {
   );
 }
 function SidebarFooter({ className, ...props }) {
-  return /* @__PURE__ */ jsx30(
+  return /* @__PURE__ */ jsx31(
     "div",
     {
       "data-slot": "sidebar-footer",
@@ -3079,9 +3104,9 @@ function SidebarSection({
   ...props
 }) {
   const { collapsed } = useSidebar();
-  const [localOpen, setLocalOpen] = React18.useState(defaultOpen);
+  const [localOpen, setLocalOpen] = React19.useState(defaultOpen);
   const open = openProp ?? localOpen;
-  const id = React18.useId();
+  const id = React19.useId();
   const setOpen = (next) => {
     if (openProp === void 0) setLocalOpen(next);
     onOpenChange?.(next);
@@ -3096,7 +3121,7 @@ function SidebarSection({
       className: cn("flex flex-col gap-0.5", className),
       ...props,
       children: [
-        title && (collapsed ? /* @__PURE__ */ jsx30("div", { "aria-hidden": "true", className: "mx-2 my-2 h-px bg-sidebar-border" }) : collapsible ? /* @__PURE__ */ jsxs21(
+        title && (collapsed ? /* @__PURE__ */ jsx31("div", { "aria-hidden": "true", className: "mx-2 my-2 h-px bg-sidebar-border" }) : collapsible ? /* @__PURE__ */ jsxs21(
           "button",
           {
             type: "button",
@@ -3107,7 +3132,7 @@ function SidebarSection({
             className: "mt-3 mb-1 flex w-full cursor-pointer items-center justify-between rounded-sm border-0 bg-transparent px-2 py-1 text-caption font-medium tracking-wider text-sidebar-foreground/50 uppercase outline-none hover:text-sidebar-foreground/80 focus-visible:ring-2 focus-visible:ring-sidebar-ring",
             children: [
               title,
-              /* @__PURE__ */ jsx30(
+              /* @__PURE__ */ jsx31(
                 ChevronDown,
                 {
                   "aria-hidden": "true",
@@ -3119,8 +3144,8 @@ function SidebarSection({
               )
             ]
           }
-        ) : /* @__PURE__ */ jsx30("div", { className: "mt-3 mb-1 px-2 py-1 text-caption font-medium tracking-wider text-sidebar-foreground/50 uppercase", children: title })),
-        /* @__PURE__ */ jsx30("div", { id, hidden: !showItems, className: "flex flex-col gap-0.5", children })
+        ) : /* @__PURE__ */ jsx31("div", { className: "mt-3 mb-1 px-2 py-1 text-caption font-medium tracking-wider text-sidebar-foreground/50 uppercase", children: title })),
+        /* @__PURE__ */ jsx31("div", { id, hidden: !showItems, className: "flex flex-col gap-0.5", children })
       ]
     }
   );
@@ -3132,23 +3157,23 @@ var itemClass = (active) => cn(
   "[&>svg]:size-[18px] [&>svg]:shrink-0",
   active ? "bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-sidebar-primary" : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
 );
-var SidebarItem = React18.forwardRef(
+var SidebarItem = React19.forwardRef(
   function SidebarItem2({ href, icon, label, active, badge, tag, external, tourId, className, onClick, ...props }, ref) {
     const { collapsed } = useSidebar();
     const Link = useRascalLink();
     const hasBadge = badge !== void 0 && badge > 0;
     const content = /* @__PURE__ */ jsxs21(Fragment3, { children: [
       icon,
-      /* @__PURE__ */ jsx30("span", { className: cn("min-w-0 flex-1 truncate text-left", collapsed && "sr-only"), children: label }),
-      !collapsed && tag && /* @__PURE__ */ jsx30("span", { className: "rounded-sm border border-sidebar-border px-1 py-0.5 text-caption leading-none font-semibold tracking-wide text-sidebar-foreground/70 uppercase", children: tag }),
-      hasBadge && (collapsed ? /* @__PURE__ */ jsx30(
+      /* @__PURE__ */ jsx31("span", { className: cn("min-w-0 flex-1 truncate text-left", collapsed && "sr-only"), children: label }),
+      !collapsed && tag && /* @__PURE__ */ jsx31("span", { className: "rounded-sm border border-sidebar-border px-1 py-0.5 text-caption leading-none font-semibold tracking-wide text-sidebar-foreground/70 uppercase", children: tag }),
+      hasBadge && (collapsed ? /* @__PURE__ */ jsx31(
         "span",
         {
           "aria-hidden": "true",
           className: "absolute top-1.5 right-1.5 size-2 rounded-full bg-sidebar-primary"
         }
-      ) : /* @__PURE__ */ jsx30("span", { className: "numeric rounded-full bg-sidebar-primary px-1.5 py-0.5 text-caption leading-none font-semibold text-sidebar-primary-foreground", children: badge > 99 ? "99+" : badge })),
-      hasBadge && collapsed && /* @__PURE__ */ jsx30("span", { className: "sr-only", children: `(${badge})` })
+      ) : /* @__PURE__ */ jsx31("span", { className: "numeric rounded-full bg-sidebar-primary px-1.5 py-0.5 text-caption leading-none font-semibold text-sidebar-primary-foreground", children: badge > 99 ? "99+" : badge })),
+      hasBadge && collapsed && /* @__PURE__ */ jsx31("span", { className: "sr-only", children: `(${badge})` })
     ] });
     const shared = {
       "data-slot": "sidebar-item",
@@ -3156,7 +3181,7 @@ var SidebarItem = React18.forwardRef(
       "aria-current": active ? "page" : void 0,
       className: cn(itemClass(active), className)
     };
-    const element = !href ? /* @__PURE__ */ jsx30(
+    const element = !href ? /* @__PURE__ */ jsx31(
       "button",
       {
         ref,
@@ -3169,7 +3194,7 @@ var SidebarItem = React18.forwardRef(
         className: shared.className,
         children: content
       }
-    ) : external ? /* @__PURE__ */ jsx30(
+    ) : external ? /* @__PURE__ */ jsx31(
       "a",
       {
         ref,
@@ -3181,7 +3206,7 @@ var SidebarItem = React18.forwardRef(
         ...props,
         children: content
       }
-    ) : /* @__PURE__ */ jsx30(
+    ) : /* @__PURE__ */ jsx31(
       Link,
       {
         ref,
@@ -3194,8 +3219,8 @@ var SidebarItem = React18.forwardRef(
     );
     if (!collapsed) return element;
     return /* @__PURE__ */ jsxs21(Tooltip, { children: [
-      /* @__PURE__ */ jsx30(TooltipTrigger, { asChild: true, children: element }),
-      /* @__PURE__ */ jsx30(TooltipContent, { side: "right", children: label })
+      /* @__PURE__ */ jsx31(TooltipTrigger, { asChild: true, children: element }),
+      /* @__PURE__ */ jsx31(TooltipContent, { side: "right", children: label })
     ] });
   }
 );
@@ -3207,7 +3232,7 @@ function SidebarCollapseButton({
   const { collapsed, toggle, expand } = useSidebar();
   if (expand === "hover") return null;
   const label = collapsed ? expandLabel : collapseLabel;
-  return /* @__PURE__ */ jsx30(
+  return /* @__PURE__ */ jsx31(
     "button",
     {
       type: "button",
@@ -3219,7 +3244,7 @@ function SidebarCollapseButton({
         "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-field border-0 bg-transparent text-sidebar-foreground/60 outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         className
       ),
-      children: collapsed ? /* @__PURE__ */ jsx30(PanelLeftOpen, { "aria-hidden": "true", className: "size-4" }) : /* @__PURE__ */ jsx30(PanelLeftClose, { "aria-hidden": "true", className: "size-4" })
+      children: collapsed ? /* @__PURE__ */ jsx31(PanelLeftOpen, { "aria-hidden": "true", className: "size-4" }) : /* @__PURE__ */ jsx31(PanelLeftClose, { "aria-hidden": "true", className: "size-4" })
     }
   );
 }
@@ -3236,10 +3261,10 @@ function SidebarBrand({
       "data-slot": "sidebar-brand",
       className: cn("flex min-w-0 items-center gap-2.5", className),
       children: [
-        /* @__PURE__ */ jsx30("span", { className: "flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-field bg-sidebar-accent text-body-sm font-semibold text-sidebar-accent-foreground", children: logoUrl ? /* @__PURE__ */ jsx30("img", { src: logoUrl, alt: "", className: "size-full object-contain" }) : name.trim().charAt(0).toUpperCase() }),
+        /* @__PURE__ */ jsx31("span", { className: "flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-field bg-sidebar-accent text-body-sm font-semibold text-sidebar-accent-foreground", children: logoUrl ? /* @__PURE__ */ jsx31("img", { src: logoUrl, alt: "", className: "size-full object-contain" }) : name.trim().charAt(0).toUpperCase() }),
         !collapsed && /* @__PURE__ */ jsxs21("span", { className: "flex min-w-0 flex-col", children: [
-          /* @__PURE__ */ jsx30("span", { className: "truncate text-body-sm font-semibold text-sidebar-accent-foreground", children: name }),
-          subtitle && /* @__PURE__ */ jsx30("span", { className: "truncate text-caption text-sidebar-foreground/60", children: subtitle })
+          /* @__PURE__ */ jsx31("span", { className: "truncate text-body-sm font-semibold text-sidebar-accent-foreground", children: name }),
+          subtitle && /* @__PURE__ */ jsx31("span", { className: "truncate text-caption text-sidebar-foreground/60", children: subtitle })
         ] })
       ]
     }
@@ -3247,7 +3272,7 @@ function SidebarBrand({
 }
 
 // src/ui/trend-label.tsx
-import { jsx as jsx31, jsxs as jsxs22 } from "react/jsx-runtime";
+import { jsx as jsx32, jsxs as jsxs22 } from "react/jsx-runtime";
 var ARROW = {
   up: "\u25B2",
   flat: "\u25AC",
@@ -3287,7 +3312,7 @@ function TrendLabel({
       ),
       ...props,
       children: [
-        /* @__PURE__ */ jsx31("span", { "aria-hidden": "true", className: "text-[0.7em] leading-none", children: ARROW[direction] }),
+        /* @__PURE__ */ jsx32("span", { "aria-hidden": "true", className: "text-[0.7em] leading-none", children: ARROW[direction] }),
         children
       ]
     }
@@ -3295,7 +3320,7 @@ function TrendLabel({
 }
 
 // src/ui/stat-tile.tsx
-import { jsx as jsx32, jsxs as jsxs23 } from "react/jsx-runtime";
+import { jsx as jsx33, jsxs as jsxs23 } from "react/jsx-runtime";
 function StatTile({
   label,
   value,
@@ -3317,18 +3342,18 @@ function StatTile({
       ),
       ...props,
       children: [
-        /* @__PURE__ */ jsx32("span", { className: "text-body-sm text-muted-foreground", children: label }),
-        /* @__PURE__ */ jsx32(BigNumber, { value, of, unit }),
-        target && /* @__PURE__ */ jsx32("span", { className: "text-caption text-muted-foreground", children: target }),
-        trend && /* @__PURE__ */ jsx32(TrendLabel, { direction: trend.direction, tone, children: trend.text })
+        /* @__PURE__ */ jsx33("span", { className: "text-body-sm text-muted-foreground", children: label }),
+        /* @__PURE__ */ jsx33(BigNumber, { value, of, unit }),
+        target && /* @__PURE__ */ jsx33("span", { className: "text-caption text-muted-foreground", children: target }),
+        trend && /* @__PURE__ */ jsx33(TrendLabel, { direction: trend.direction, tone, children: trend.text })
       ]
     }
   );
 }
 
 // src/ui/status-line.tsx
-import * as React19 from "react";
-import { jsx as jsx33, jsxs as jsxs24 } from "react/jsx-runtime";
+import * as React20 from "react";
+import { jsx as jsx34, jsxs as jsxs24 } from "react/jsx-runtime";
 function StatusLine({
   title,
   hint,
@@ -3337,7 +3362,7 @@ function StatusLine({
   className,
   ...props
 }) {
-  const headingId = React19.useId();
+  const headingId = React20.useId();
   if (!items.length) return null;
   return /* @__PURE__ */ jsxs24(
     "section",
@@ -3350,7 +3375,7 @@ function StatusLine({
       ),
       ...props,
       children: [
-        /* @__PURE__ */ jsx33(
+        /* @__PURE__ */ jsx34(
           "h3",
           {
             id: headingId,
@@ -3358,9 +3383,9 @@ function StatusLine({
             children: title
           }
         ),
-        hint && /* @__PURE__ */ jsx33("p", { className: "m-0 mb-2 text-caption text-muted-foreground", children: hint }),
-        /* @__PURE__ */ jsx33("ul", { className: "m-0 flex list-none flex-col gap-1.5 p-0", children: items.slice(0, max).map((item) => /* @__PURE__ */ jsxs24("li", { className: "flex items-start gap-2.5", children: [
-          item.icon && /* @__PURE__ */ jsx33(
+        hint && /* @__PURE__ */ jsx34("p", { className: "m-0 mb-2 text-caption text-muted-foreground", children: hint }),
+        /* @__PURE__ */ jsx34("ul", { className: "m-0 flex list-none flex-col gap-1.5 p-0", children: items.slice(0, max).map((item) => /* @__PURE__ */ jsxs24("li", { className: "flex items-start gap-2.5", children: [
+          item.icon && /* @__PURE__ */ jsx34(
             "span",
             {
               "aria-hidden": "true",
@@ -3368,8 +3393,8 @@ function StatusLine({
               children: item.icon
             }
           ),
-          /* @__PURE__ */ jsx33("span", { className: "min-w-0 flex-1 text-body-sm text-foreground", children: item.text }),
-          item.action && /* @__PURE__ */ jsx33("span", { className: "shrink-0", children: item.action })
+          /* @__PURE__ */ jsx34("span", { className: "min-w-0 flex-1 text-body-sm text-foreground", children: item.text }),
+          item.action && /* @__PURE__ */ jsx34("span", { className: "shrink-0", children: item.action })
         ] }, item.key)) })
       ]
     }
@@ -3377,15 +3402,15 @@ function StatusLine({
 }
 
 // src/ui/switch.tsx
-import * as React20 from "react";
+import * as React21 from "react";
 import { Switch as SwitchPrimitive } from "radix-ui";
-import { jsx as jsx34 } from "react/jsx-runtime";
-var Switch = React20.forwardRef(function Switch2({
+import { jsx as jsx35 } from "react/jsx-runtime";
+var Switch = React21.forwardRef(function Switch2({
   className,
   size = "default",
   ...props
 }, ref) {
-  return /* @__PURE__ */ jsx34(
+  return /* @__PURE__ */ jsx35(
     SwitchPrimitive.Root,
     {
       ref,
@@ -3396,7 +3421,7 @@ var Switch = React20.forwardRef(function Switch2({
         className
       ),
       ...props,
-      children: /* @__PURE__ */ jsx34(
+      children: /* @__PURE__ */ jsx35(
         SwitchPrimitive.Thumb,
         {
           "data-slot": "switch-thumb",
@@ -3410,9 +3435,9 @@ var Switch = React20.forwardRef(function Switch2({
 });
 
 // src/ui/tabs.tsx
-import * as React21 from "react";
+import * as React22 from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
-import { jsx as jsx35, jsxs as jsxs25 } from "react/jsx-runtime";
+import { jsx as jsx36, jsxs as jsxs25 } from "react/jsx-runtime";
 var listClass = "inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-muted p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 var triggerClass = cn(
   "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-transparent px-3 text-body-sm font-medium text-muted-foreground",
@@ -3422,7 +3447,7 @@ var triggerClass = cn(
 );
 var activeClass = "bg-card text-foreground shadow-xs";
 function TabCount({ count, tone = "muted" }) {
-  return /* @__PURE__ */ jsx35(
+  return /* @__PURE__ */ jsx36(
     "span",
     {
       "data-slot": "tab-count",
@@ -3439,7 +3464,7 @@ function Tabs({
   className,
   ...props
 }) {
-  return /* @__PURE__ */ jsx35(
+  return /* @__PURE__ */ jsx36(
     TabsPrimitive.Root,
     {
       "data-slot": "tabs",
@@ -3448,8 +3473,8 @@ function Tabs({
     }
   );
 }
-var TabsList = React21.forwardRef(function TabsList2({ className, ...props }, ref) {
-  return /* @__PURE__ */ jsx35(
+var TabsList = React22.forwardRef(function TabsList2({ className, ...props }, ref) {
+  return /* @__PURE__ */ jsx36(
     TabsPrimitive.List,
     {
       ref,
@@ -3459,7 +3484,7 @@ var TabsList = React21.forwardRef(function TabsList2({ className, ...props }, re
     }
   );
 });
-var TabsTrigger = React21.forwardRef(function TabsTrigger2({ className, count, countTone, children, ...props }, ref) {
+var TabsTrigger = React22.forwardRef(function TabsTrigger2({ className, count, countTone, children, ...props }, ref) {
   return /* @__PURE__ */ jsxs25(
     TabsPrimitive.Trigger,
     {
@@ -3473,13 +3498,13 @@ var TabsTrigger = React21.forwardRef(function TabsTrigger2({ className, count, c
       ...props,
       children: [
         children,
-        count !== void 0 && /* @__PURE__ */ jsx35(TabCount, { count, tone: countTone })
+        count !== void 0 && /* @__PURE__ */ jsx36(TabCount, { count, tone: countTone })
       ]
     }
   );
 });
-var TabsContent = React21.forwardRef(function TabsContent2({ className, ...props }, ref) {
-  return /* @__PURE__ */ jsx35(
+var TabsContent = React22.forwardRef(function TabsContent2({ className, ...props }, ref) {
+  return /* @__PURE__ */ jsx36(
     TabsPrimitive.Content,
     {
       ref,
@@ -3491,7 +3516,7 @@ var TabsContent = React21.forwardRef(function TabsContent2({ className, ...props
 });
 function NavTabs({ items, className, ...props }) {
   const Link = useRascalLink();
-  return /* @__PURE__ */ jsx35("nav", { "data-slot": "nav-tabs", className: cn(listClass, className), ...props, children: items.map((item) => /* @__PURE__ */ jsxs25(
+  return /* @__PURE__ */ jsx36("nav", { "data-slot": "nav-tabs", className: cn(listClass, className), ...props, children: items.map((item) => /* @__PURE__ */ jsxs25(
     Link,
     {
       href: item.href,
@@ -3504,7 +3529,7 @@ function NavTabs({ items, className, ...props }) {
       children: [
         item.icon,
         item.label,
-        item.count !== void 0 && /* @__PURE__ */ jsx35(TabCount, { count: item.count, tone: item.countTone })
+        item.count !== void 0 && /* @__PURE__ */ jsx36(TabCount, { count: item.count, tone: item.countTone })
       ]
     },
     item.href
@@ -3512,10 +3537,10 @@ function NavTabs({ items, className, ...props }) {
 }
 
 // src/ui/textarea.tsx
-import * as React22 from "react";
-import { jsx as jsx36 } from "react/jsx-runtime";
-var Textarea = React22.forwardRef(function Textarea2({ className, ...props }, ref) {
-  return /* @__PURE__ */ jsx36(
+import * as React23 from "react";
+import { jsx as jsx37 } from "react/jsx-runtime";
+var Textarea = React23.forwardRef(function Textarea2({ className, ...props }, ref) {
+  return /* @__PURE__ */ jsx37(
     "textarea",
     {
       ref,
@@ -3589,7 +3614,9 @@ export {
   NavTabs,
   Notice,
   NotificationBell,
+  PAGE_WIDTH_CLASS,
   PaceChart,
+  PageContainer,
   PageHeader,
   Pagination,
   Popover,

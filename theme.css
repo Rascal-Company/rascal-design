@@ -147,6 +147,19 @@
   --text-display: 2.5rem;
   --text-display--line-height: 2.75rem;
   --text-display--letter-spacing: -0.025em;
+
+  /* Sivun sisällön leveys (PageContainer, luokat max-w-page-*). Viisi
+     porrasta Rascal AI:n ja CRM:n sivujen mukaan (2026-12):
+     narrow   768 px  lomakkeet ja luettava teksti
+     compact 1152 px  tavallinen sivu Rascal AI:ssa
+     page    1280 px  CRM:n sivut ja yleisnäkymä, Rascal AI:n analytiikka
+     wide    1440 px  Rascal AI:n dashboard
+     full    1700 px  sisällön työtilat (julkaisut, blogi, brändi) */
+  --container-page-narrow: 48rem;
+  --container-page-compact: 72rem;
+  --container-page: 80rem;
+  --container-page-wide: 90rem;
+  --container-page-full: 106.25rem;
 }
 
 /* ======================================================================
