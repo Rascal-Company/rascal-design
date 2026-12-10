@@ -25,6 +25,7 @@ export * from "./ui/label";
 export * from "./ui/list-row";
 export * from "./ui/notice";
 export * from "./ui/notification-bell";
+export * from "./ui/page-container";
 export * from "./ui/page-header";
 export * from "./ui/pagination";
 export * from "./ui/popover";
